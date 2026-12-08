@@ -1,15 +1,15 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { site } from '@/content/site';
-import { Icon, type IconName } from './icons';
+import { type IconName } from './icons';
 
 export type FaqItem = { q: string; a: string; icon?: IconName; link?: { href: string; label: string } };
 
 /**
- * FAQ as an explorer: numbered questions on the left, the chosen answer in a
- * large card on the right. Built as vertical tabs (arrow keys, Home and End
- * move between questions). On phones the answer opens under its question.
+ * FAQ in the style most SaaS sites use: heading and a "still got a question"
+ * card on the left, a clean accordion with hairline dividers on the right.
+ * One answer open at a time; the answer slides open in place.
  */
 export function FaqExplorer({
   items,
@@ -22,109 +22,19 @@ export function FaqExplorer({
   title: string;
   lede?: string;
 }): React.JSX.Element {
-  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState<number | null>(0);
   const base = useId();
-  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-  const current = items[active] ?? items[0];
-
-  if (!current) return <></>;
-
-  const onKey = (e: React.KeyboardEvent, i: number): void => {
-    const last = items.length - 1;
-    const next =
-      e.key === 'ArrowDown' ? (i === last ? 0 : i + 1) : e.key === 'ArrowUp' ? (i === 0 ? last : i - 1) : e.key === 'Home' ? 0 : e.key === 'End' ? last : null;
-    if (next === null) return;
-    e.preventDefault();
-    setActive(next);
-    tabs.current[next]?.focus();
-  };
-
-  const answer = (f: FaqItem): React.JSX.Element => (
-    <>
-      <p className="k-fx-answer">{f.a}</p>
-      {f.link ? (
-        <a className="k-more" href={f.link.href}>
-          {f.link.label} <span aria-hidden>→</span>
-        </a>
-      ) : null}
-    </>
-  );
 
   return (
-    <div className="k-fx">
-      <div className="k-fx-side">
+    <div className="k-fq">
+      <div className="k-fq-side">
         <p className="k-eyebrow">FAQ</p>
         <h2 id={titleId}>{title}</h2>
-        <p className="k-fx-lede">{lede}</p>
-        <div className="k-fx-list" role="tablist" aria-orientation="vertical" aria-labelledby={titleId}>
-          {items.map((f, i) => {
-            const on = i === active;
-            return (
-              <div key={f.q} className="k-fx-item" data-on={on || undefined}>
-                <button
-                  ref={(el) => {
-                    tabs.current[i] = el;
-                  }}
-                  id={`${base}-tab-${i}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  aria-controls={`${base}-panel`}
-                  tabIndex={on ? 0 : -1}
-                  className="k-fx-q"
-                  onClick={() => setActive(i)}
-                  onKeyDown={(e) => onKey(e, i)}
-                >
-                  <span className="k-fx-n" aria-hidden>
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="k-fx-q-text">{f.q}</span>
-                  <span className="k-fx-chev" aria-hidden />
-                </button>
-                {/* Phones: the answer opens here. Hidden on wider screens, where the card shows it. */}
-                {on ? (
-                  <div className="k-fx-inline">
-                    {answer(f)}
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="k-fx-panel-wrap">
-        <div id={`${base}-panel`} role="tabpanel" aria-labelledby={`${base}-tab-${active}`} className="k-fx-panel" key={active}>
-          <span className="k-fx-icon">
-            <Icon name={current.icon ?? 'question'} size={28} />
-          </span>
-          <p className="k-fx-count">
-            Question {active + 1} of {items.length}
-          </p>
-          <h3>{current.q}</h3>
-          {answer(current)}
-          <div className="k-fx-nav">
-            <button type="button" onClick={() => setActive(active === 0 ? items.length - 1 : active - 1)} aria-label="Previous question">
-              ←
-            </button>
-            <span className="k-fx-dots" aria-hidden>
-              {items.map((f, i) => (
-                <span key={f.q} data-on={i === active || undefined} />
-              ))}
-            </span>
-            <button type="button" onClick={() => setActive(active === items.length - 1 ? 0 : active + 1)} aria-label="Next question">
-              →
-            </button>
-          </div>
-        </div>
-        <div className="k-fx-ask">
-          <span className="k-fx-ask-icon">
-            <Icon name="mail" size={20} />
-          </span>
-          <p>
-            <strong>Still got a question?</strong> Our team replies Monday to Friday.
-          </p>
-          <div className="k-fx-ask-links">
+        <p className="k-fq-lede">{lede}</p>
+        <div className="k-fq-help">
+          <p className="k-fq-help-title">Still got a question?</p>
+          <p className="k-fq-help-text">Our team replies Monday to Friday.</p>
+          <div className="k-fq-help-links">
             <a className="k-btn k-btn-white k-btn-sm" href={`mailto:${site.email}`}>
               Email us
             </a>
@@ -134,6 +44,39 @@ export function FaqExplorer({
           </div>
         </div>
       </div>
+
+      <ul className="k-fq-list">
+        {items.map((f, i) => {
+          const on = open === i;
+          return (
+            <li key={f.q} className="k-fq-item" data-open={on || undefined}>
+              <h3>
+                <button
+                  type="button"
+                  id={`${base}-q-${i}`}
+                  className="k-fq-q"
+                  aria-expanded={on}
+                  aria-controls={`${base}-a-${i}`}
+                  onClick={() => setOpen(on ? null : i)}
+                >
+                  <span>{f.q}</span>
+                  <span className="k-fq-plus" aria-hidden />
+                </button>
+              </h3>
+              <div id={`${base}-a-${i}`} role="region" aria-labelledby={`${base}-q-${i}`} className="k-fq-a" inert={!on}>
+                <div className="k-fq-a-inner">
+                  <p>{f.a}</p>
+                  {f.link ? (
+                    <a className="k-fq-link" href={f.link.href}>
+                      {f.link.label} <span aria-hidden>→</span>
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
