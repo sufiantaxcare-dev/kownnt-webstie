@@ -80,8 +80,12 @@ export const PAGES: SitePage[] = [
   { href: '/terms', label: 'Terms of service', blurb: 'The terms that apply.', group: 'legal', status: 'live', updated: '2026-10-19' },
 ];
 
-/** Drafts show in the menus while developing, so the new design can be reviewed; never in a production build. */
-export const SHOW_DRAFTS = process.env.NODE_ENV !== 'production';
+/**
+ * Drafts show in the menus while developing, and in a preview build with NEXT_PUBLIC_SHOW_DRAFTS=1
+ * (set in netlify.toml for kownt-ai.netlify.app). A plain production build (the kownt.ai upload) hides them.
+ * Drafts stay noindex and out of the sitemap either way.
+ */
+export const SHOW_DRAFTS = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_SHOW_DRAFTS === '1';
 
 export function isVisible(p: SitePage): boolean {
   return p.status === 'live' || (p.status === 'draft' && SHOW_DRAFTS);

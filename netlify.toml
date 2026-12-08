@@ -5,3 +5,5 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Preview site: show draft pages in the menus (with the draft bar). Not for the kownt.ai upload.
+  NEXT_PUBLIC_SHOW_DRAFTS = "1"

@@ -1,5 +1,5 @@
 import { site } from '@/content/site';
-import { SHOW_DRAFTS, footerNav, legalLinks } from '@/content/pages';
+import { footerNav, legalLinks } from '@/content/pages';
 import { BrandLockup } from './brand';
 import { NewsletterForm } from './newsletter-form';
 
@@ -43,7 +43,7 @@ const SOCIAL: Array<{ key: SocialKey; label: string; path: string }> = [
 
 function SocialLinks(): React.JSX.Element | null {
   // Live site: only profiles that exist. While developing: the rest greyed out, as a reminder.
-  const shown = SOCIAL.filter((s) => site.social[s.key] || SHOW_DRAFTS);
+  const shown = SOCIAL.filter((s) => site.social[s.key] || process.env.NODE_ENV !== 'production');
   if (shown.length === 0) return null;
   return (
     <ul className="k-social" aria-label="kownt.ai on social media">
