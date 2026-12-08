@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
-import { site } from '@/content/site';
-import { AUDIENCES, FAQ, PAIN_POINTS, STEPS, TICKER, TRUST } from '@/content/home';
-import { DashboardMock } from '@/components/dashboard-mock';
+import { prices, site } from '@/content/site';
+import { FaqExplorer } from '@/components/faq-explorer';
+import { AUDIENCES, FAQ, GAINS, PAIN_POINTS, STEPS, TICKER, TRUST } from '@/content/home';
+import { linkable } from '@/content/pages';
+import { FeatureTabs, type FeatureTab } from '@/components/feature-tabs';
+import { Icon } from '@/components/icons';
+import { BrowserFrame, PhoneFrame, PhoneGallery, SCREENS, Screen } from '@/components/app-screens';
 import { ApproveDemo } from '@/components/approve-demo';
-import { AskDemo } from '@/components/ask-demo';
 import { AutoSort } from '@/components/auto-sort';
 import { BrandMark } from '@/components/brand';
-import { CtaBand } from '@/components/cta-band';
+import { CtaPanel } from '@/components/cta-band';
 import { JsonLd } from '@/components/json-ld';
 import { pageMetadata } from '@/lib/seo';
 
@@ -20,9 +23,98 @@ export const metadata: Metadata = pageMetadata({
 /** Stagger index for CSS (`--d` × 90ms). */
 const d = (i: number): React.CSSProperties => ({ '--d': i }) as React.CSSProperties;
 
+/** The feature showcase: each tab pairs a few plain words with a real screen or a small live demo. */
+const FEATURES: FeatureTab[] = [
+  {
+    id: 'bookkeeping',
+    label: 'AI bookkeeping',
+    icon: 'sparkles',
+    title: 'Your bank lines, sorted for you.',
+    text: 'kownt.ai suggests a category for every bank line, spots possible duplicates and flags anything that needs a human eye.',
+    points: ['Learns your categories and rules', 'Nothing counts until you approve it', 'Asks when it is not sure'],
+    visual: (
+      <div className="k-ft-demo">
+        <p className="k-ft-demo-label">Try it: approve or change the suggestion</p>
+        <ApproveDemo />
+        <Screen shot={SCREENS.webTransactions} sizes="(max-width: 960px) 90vw, 620px" className="k-ft-shot" />
+      </div>
+    ),
+  },
+  {
+    id: 'receipts',
+    label: 'Receipts and invoices',
+    icon: 'receipt',
+    title: 'Snap a receipt. It finds its payment.',
+    text: 'Take a photo or forward a PDF. kownt.ai reads the supplier, date and total, then links it to the right bank line.',
+    points: ['Reads the details for you', 'Matches receipts to spending', 'Warns about receipts you already have'],
+    visual: (
+      <div className="k-ft-split">
+        <div className="k-ft-receipt">
+          <div className="k-scan-wrap">
+            <dl className="k-kv">
+              <div><dt>Supplier</dt><dd>Brightline</dd></div>
+              <div><dt>Date</dt><dd>12 Nov</dd></div>
+              <div><dt>Total</dt><dd>£48.99</dd></div>
+            </dl>
+            <span className="k-scan" aria-hidden />
+          </div>
+          <p className="k-ft-matched"><Icon name="check" size={18} /> Matched to a bank payment of £48.99</p>
+        </div>
+        <PhoneFrame shot={SCREENS.phoneTransactions} sizes="(max-width: 960px) 40vw, 220px" className="k-ft-phone" />
+      </div>
+    ),
+  },
+  {
+    id: 'checks',
+    label: 'Bookkeeping checks',
+    icon: 'shield',
+    title: 'Books you can trust, checked for you.',
+    text: 'kownt.ai compares your bank balances with your records and points out gaps, so mistakes are caught early.',
+    points: ['Bank balances checked against your books', 'Possible duplicates flagged', 'A clear list of what needs you'],
+    visual: (
+      <div className="k-ft-demo">
+        <dl className="k-kv k-ft-kv">
+          <div><dt>Bank balance</dt><dd>£12,480.36</dd></div>
+          <div><dt>In your books</dt><dd>£12,480.36</dd></div>
+          <div><dt>Difference</dt><dd><span className="k-chip-tag k-chip-ok">£0.00 · Matched</span></dd></div>
+        </dl>
+        <PhoneFrame shot={SCREENS.phoneHome} sizes="(max-width: 960px) 40vw, 220px" className="k-ft-phone k-ft-phone-solo" />
+      </div>
+    ),
+  },
+  {
+    id: 'ask',
+    label: 'Ask your AI accountant',
+    icon: 'chat',
+    title: 'Ask a question. Get a straight answer.',
+    text: 'Ask in everyday language, like “What is my profit so far this year?” Answers come from your own records.',
+    points: ['Plain English, no jargon', 'Figures from your own books', 'On the web and on your phone'],
+    visual: <Screen shot={SCREENS.webAi} sizes="(max-width: 960px) 90vw, 620px" className="k-ft-shot" />,
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    icon: 'chart',
+    title: 'Your whole business at a glance.',
+    text: 'Profit and loss, balance sheet, cash flow and outstanding invoices, up to date whenever you look.',
+    points: ['Profit and loss and balance sheet', 'Cash flow and unpaid invoices', 'Download to share with your accountant'],
+    visual: <Screen shot={SCREENS.webReports} sizes="(max-width: 960px) 90vw, 620px" className="k-ft-shot" />,
+  },
+  {
+    id: 'vat',
+    label: 'VAT preparation',
+    icon: 'invoice',
+    title: 'VAT figures worked out from your books.',
+    text: 'kownt.ai prepares VAT summaries and checks from your records, so the numbers are ready when you need them.',
+    points: ['Nine-box figures from your books', 'Checks before anything is sent', 'You approve every step'],
+    note: 'Preparation help only. Submission to HMRC is a separate step you approve.',
+    visual: <Screen shot={SCREENS.webVat} sizes="(max-width: 960px) 90vw, 620px" className="k-ft-shot k-ft-shot-top" />,
+  },
+];
+
 export default function HomePage(): React.JSX.Element {
   return (
-    <>
+    <div className="k-home">
       <section className="k-hero" aria-labelledby="hero-title">
         <div className="k-glow k-glow-hero" aria-hidden />
         <div className="k-container k-hero-inner">
@@ -50,11 +142,19 @@ export default function HomePage(): React.JSX.Element {
               See how it works
             </a>
           </div>
-          <p className="k-hero-note">Less manual work. More control. Better decisions.</p>
+          <ul className="k-hero-facts">
+            {[`${site.pricing.trialDays}-day free trial`, `${prices.perBusiness} + VAT a month`, 'Cancel any time', 'Made by UK accountants'].map((f) => (
+              <li key={f}>
+                <Icon name="check" size={16} />
+                {f}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="k-container k-hero-demo">
-          <div className="k-tilt">
-            <DashboardMock />
+          <div className="k-tilt k-showcase">
+            <BrowserFrame shot={SCREENS.webTransactions} sizes="(max-width: 1100px) 92vw, 1040px" priority />
+            <PhoneFrame shot={SCREENS.phoneHome} sizes="(max-width: 860px) 34vw, 240px" priority className="k-showcase-phone" />
           </div>
           <div className="k-floaters" aria-hidden>
             <p className="k-floater k-floater-1">
@@ -76,7 +176,7 @@ export default function HomePage(): React.JSX.Element {
               </span>
             </p>
           </div>
-          <p className="k-fineprint">Illustrative example. Figures and AI findings are not live data.</p>
+          <p className="k-fineprint">Real kownt.ai screens, shown with a sample business. Figures are not live data.</p>
         </div>
       </section>
 
@@ -98,19 +198,36 @@ export default function HomePage(): React.JSX.Element {
 
       <section className="k-section k-pain" aria-labelledby="pain-title">
         <div className="k-container">
-          <h2 id="pain-title" className="k-center" data-reveal>
-            Still spending hours on bookkeeping?
-          </h2>
-          <ul className="k-pain-list" data-reveal="strike">
-            {PAIN_POINTS.map((p, i) => (
-              <li key={p} style={d(i)}>
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="k-pain-after" data-reveal style={d(3)}>
-            There is a smarter way to manage your accounts.
-          </p>
+          <div className="k-head k-center" data-reveal>
+            <p className="k-eyebrow">Why kownt.ai</p>
+            <h2 id="pain-title">Still spending hours on bookkeeping?</h2>
+            <p className="k-muted">There is a smarter way to manage your accounts.</p>
+          </div>
+          <div className="k-ba">
+            <div className="k-ba-card k-ba-before" data-reveal>
+              <p className="k-ba-label">Without kownt.ai</p>
+              <ul>
+                {PAIN_POINTS.map((p) => (
+                  <li key={p}>
+                    <span className="k-ba-mark" aria-hidden>✕</span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <span className="k-ba-arrow" aria-hidden>→</span>
+            <div className="k-ba-card k-ba-after" data-reveal style={d(2)}>
+              <p className="k-ba-label">With kownt.ai</p>
+              <ul>
+                {GAINS.map((g) => (
+                  <li key={g}>
+                    <span className="k-ba-mark" aria-hidden>✓</span>
+                    {g}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -141,57 +258,28 @@ export default function HomePage(): React.JSX.Element {
             <p className="k-eyebrow">Meet your AI accountant</p>
             <h2 id="features-title">Accounting that does more than record numbers.</h2>
           </div>
-          <div className="k-bento">
-            <article className="k-card k-bento-wide" data-reveal style={d(0)}>
-              <h3>AI bookkeeping</h3>
-              <p>Suggests categories, spots possible duplicates and flags anything that needs a human eye. You approve before it counts.</p>
-              <ApproveDemo />
-            </article>
-            <article className="k-card" data-reveal style={d(1)}>
-              <h3>Receipts and invoices</h3>
-              <p className="k-small">Extract the details and link them to the right transaction.</p>
-              <div className="k-scan-wrap">
-                <dl className="k-kv">
-                  <div><dt>Supplier</dt><dd>Brightline</dd></div>
-                  <div><dt>Total</dt><dd>£48.99</dd></div>
-                </dl>
-                <span className="k-scan" aria-hidden />
-              </div>
-            </article>
-            <article className="k-card" data-reveal style={d(2)}>
-              <h3>Bookkeeping checks</h3>
-              <p className="k-small">Compare bank balances with your records and highlight gaps.</p>
-              <dl className="k-kv">
-                <div><dt>Difference</dt><dd><span className="k-chip-tag k-chip-ok">£0.00 · Matched</span></dd></div>
-              </dl>
-            </article>
-            <article className="k-card k-bento-wide k-ask" data-reveal style={d(3)}>
-              <h3>Ask your AI accountant</h3>
-              <p>Ask in everyday language. Answers come from your own records.</p>
-              <AskDemo />
-            </article>
-            <article className="k-card k-bento-half" data-reveal style={d(4)}>
-              <h3>Your whole business at a glance</h3>
-              <p>Profit and loss, balance sheet, cash flow and outstanding invoices.</p>
-              <div className="k-bars" aria-hidden>
-                {[34, 52, 40, 70, 88].map((h, i) => (
-                  <span key={i} style={{ '--h': `${h}%`, '--i': i } as React.CSSProperties} data-hot={i >= 3} />
-                ))}
-              </div>
-            </article>
-            <article className="k-card k-bento-half" data-reveal style={d(5)}>
-              <h3>Tax and VAT preparation</h3>
-              <p>Summaries and checks that support your compliance work. Preparation help only; submission to HMRC is a separate step you approve.</p>
-              <div className="k-tags">
-                <span className="k-chip-tag k-chip-ok">VAT summary</span>
-                <span className="k-chip-tag k-chip-ok">Checks</span>
-                <span className="k-chip-tag k-chip-warn">Review items</span>
-              </div>
-            </article>
+          <div data-reveal>
+            <FeatureTabs tabs={FEATURES} />
           </div>
           <p className="k-more" data-reveal>
             <a href="/product">
               Explore the product <span aria-hidden>→</span>
+            </a>
+          </p>
+        </div>
+      </section>
+
+      <section id="mobile" className="k-section k-phones-section" aria-labelledby="phones-title">
+        <div className="k-container">
+          <div className="k-head k-center" data-reveal>
+            <p className="k-eyebrow">On your phone</p>
+            <h2 id="phones-title">Your books in your pocket.</h2>
+            <p className="k-muted">The same kownt.ai on iPhone and Android, with the same books as the web app.</p>
+          </div>
+          <PhoneGallery />
+          <p className="k-more k-center" data-reveal>
+            <a href="/app">
+              Get the app <span aria-hidden>→</span>
             </a>
           </p>
         </div>
@@ -240,6 +328,11 @@ export default function HomePage(): React.JSX.Element {
                 <div>
                   <h3>{a.title}</h3>
                   <p>{a.text}</p>
+                  {linkable([a.href]).map((p) => (
+                    <a key={p.href} className="k-more k-who-link" href={p.href}>
+                      {a.linkLabel} <span aria-hidden>→</span>
+                    </a>
+                  ))}
                 </div>
               </li>
             ))}
@@ -303,6 +396,9 @@ export default function HomePage(): React.JSX.Element {
             <ul className="k-trust-grid">
               {TRUST.map((t) => (
                 <li key={t.title}>
+                  <span className="k-trust-icon">
+                    <Icon name={t.icon} size={20} />
+                  </span>
                   <h3>{t.title}</h3>
                   <p>{t.text}</p>
                 </li>
@@ -313,23 +409,12 @@ export default function HomePage(): React.JSX.Element {
       </section>
 
       <section id="faq" className="k-section" aria-labelledby="faq-title">
-        <div className="k-container">
-          <div className="k-head" data-reveal>
-            <p className="k-eyebrow">FAQ</p>
-            <h2 id="faq-title">Questions, answered.</h2>
-          </div>
-          <div className="k-faq">
-            {FAQ.map((f, i) => (
-              <details key={f.q} className="k-card k-faq-item" data-reveal style={d(i % 3)}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
+        <div className="k-container" data-reveal>
+          <FaqExplorer items={FAQ} titleId="faq-title" title="Questions, answered." />
         </div>
       </section>
 
-      <CtaBand />
+      <CtaPanel />
 
       <JsonLd
         data={{
@@ -352,6 +437,6 @@ export default function HomePage(): React.JSX.Element {
           ],
         }}
       />
-    </>
+    </div>
   );
 }

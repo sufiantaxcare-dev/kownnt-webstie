@@ -59,6 +59,15 @@ const SECTIONS: LegalSection[] = [
             actions taken in your account, used for security and to keep a reliable audit trail.
           </li>
           <li>
+            <strong>Phone app data:</strong> photos of receipts you take or choose, a notification token if you allow
+            notifications, and crash reports when the app goes wrong (see section 8).
+          </li>
+          <li>
+            <strong>Card payments:</strong> if you take payments from your customers through kownt.ai, the payment
+            details Stripe gives us, such as the amount, date and the last four digits of the card. We never see or
+            store full card numbers.
+          </li>
+          <li>
             <strong>Messages to us:</strong> what you send when you contact support.
           </li>
         </ul>
@@ -167,11 +176,12 @@ const SECTIONS: LegalSection[] = [
                 <td>
                   Read your email
                   <br />
-                  <code>gmail.readonly</code>, <code>Mail.Read</code>
+                  <code>Mail.Read</code> (Microsoft only)
                 </td>
                 <td>
-                  Asked for only if you switch on reply tracking. Used to find replies to emails kownt.ai sent for you,
-                  so they show on the right invoice, quote or bill.
+                  Asked for only if you switch on reply tracking for a Microsoft account. Used to find replies to emails
+                  kownt.ai sent for you, so they show on the right invoice, quote or bill. kownt.ai does not ask to read
+                  Gmail.
                 </td>
               </tr>
               <tr>
@@ -253,8 +263,8 @@ const SECTIONS: LegalSection[] = [
     title: 'Bank data',
     body: (
       <p>
-        Bank connections are made through TrueLayer, which is authorised by the Financial Conduct Authority to provide
-        account information services. The connection is read-only: kownt.ai can see transactions and balances, and can
+        Bank connections are made through Open Banking providers authorised by the Financial Conduct Authority to
+        provide account information services (TrueLayer, or Credit Canary using OB Connect). The connection is read-only: kownt.ai can see transactions and balances, and can
         never make payments. You give permission at your bank, it lasts for up to 90 days before your bank asks you to
         renew it, and you can withdraw it at any time in kownt.ai or with your bank.
       </p>
@@ -269,6 +279,39 @@ const SECTIONS: LegalSection[] = [
         requires us to send HMRC certain fraud-prevention information with each submission, such as the IP address,
         device and browser details of the person submitting. We only send returns that a person has approved.
       </p>
+    ),
+  },
+  {
+    id: 'phone-app',
+    title: 'The kownt.ai phone app',
+    body: (
+      <>
+        <p>The kownt.ai app for iPhone and Android asks for these permissions only when you use the feature that needs them. You can turn each one off at any time in your phone’s settings.</p>
+        <ul>
+          <li>
+            <strong>Camera and photos:</strong> to scan receipts and attach documents. Only the photos you take or
+            choose are uploaded.
+          </li>
+          <li>
+            <strong>Notifications:</strong> to tell you about new messages, payments and things that need your
+            attention. We store a notification token for your device, which is deleted when you sign out.
+          </li>
+          <li>
+            <strong>Location:</strong> only for taking card payments on your phone, where card payment rules require
+            it. We do not track where you are.
+          </li>
+        </ul>
+        <p>
+          If the app crashes, it sends us a crash report (what went wrong, the app version and the type of phone) so
+          we can fix it. The app has no advertising and no tracking, and we do not share app data with advertisers or
+          data brokers.
+        </p>
+        <p>
+          You can delete your account from inside the app at any time, under Settings, Delete account. Your sign-in
+          details are erased straight away. Accounting records are kept for six years as the law requires (see
+          section 11), with your name removed.
+        </p>
+      </>
     ),
   },
   {
@@ -291,10 +334,12 @@ const SECTIONS: LegalSection[] = [
             </thead>
             <tbody>
               <tr><td>Vercel</td><td>Hosting this website and the kownt.ai web app</td></tr>
-              <tr><td>Railway</td><td>Hosting our servers and database</td></tr>
+              <tr><td>Railway</td><td>Hosting our servers</td></tr>
+              <tr><td>Supabase</td><td>Our database and file storage (receipts and documents), held in London</td></tr>
               <tr><td>Anthropic</td><td>The AI assistant</td></tr>
-              <tr><td>TrueLayer</td><td>Open Banking bank connections</td></tr>
-              <tr><td>Stripe</td><td>Subscription payments</td></tr>
+              <tr><td>TrueLayer and Credit Canary</td><td>Open Banking bank connections</td></tr>
+              <tr><td>Stripe</td><td>Subscription payments, and card payments you take from your customers</td></tr>
+              <tr><td>Expo, Apple and Google</td><td>Delivering notifications to the phone app</td></tr>
               <tr><td>Google and Microsoft</td><td>Sending and receiving business email, if you connect an account</td></tr>
               <tr><td>Email delivery provider</td><td>Sending service emails such as sign-in codes</td></tr>
               <tr><td>HMRC</td><td>Tax submissions you approve</td></tr>
