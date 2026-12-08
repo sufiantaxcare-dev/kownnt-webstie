@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { NavGroup } from '@/content/pages';
+import type { NavGroup, NavItem } from '@/content/pages';
+import { site } from '@/content/site';
 
 /** The menu button and sheet shown below 900px: each group folds open with a tap. Esc and any link close it. */
 export function MobileNav({ groups, logInUrl }: { groups: NavGroup[]; logInUrl: string }): React.JSX.Element {
@@ -41,6 +42,18 @@ export function MobileNav({ groups, logInUrl }: { groups: NavGroup[]; logInUrl: 
 
   const close = (): void => setOpen(false);
 
+  const row = (i: NavItem): React.JSX.Element => (
+    <li key={i.href}>
+      <a className="k-sheet-row" href={i.href} onClick={close}>
+        <span className="k-nav-thumb">{i.image ? <img src={i.image} alt="" width={160} height={160} loading="lazy" decoding="async" /> : null}</span>
+        <span className="k-sheet-row-text">
+          <strong>{i.label}</strong>
+          {i.blurb ? <span>{i.blurb}</span> : null}
+        </span>
+      </a>
+    </li>
+  );
+
   return (
     <>
       <button
@@ -67,18 +80,12 @@ export function MobileNav({ groups, logInUrl }: { groups: NavGroup[]; logInUrl: 
               <li key={g.label}>
                 <details className="k-sheet-group">
                   <summary>{g.label}</summary>
-                  <ul>
-                    {g.items.map((i) => (
-                      <li key={i.href}>
-                        <a href={i.href} onClick={close}>
-                          {i.label}
-                        </a>
-                      </li>
-                    ))}
+                  <ul className="k-sheet-rows">
+                    {g.items.map(row)}
                     {g.footer ? (
                       <li>
-                        <a href={g.footer.href} onClick={close}>
-                          {g.footer.label}
+                        <a className="k-sheet-foot" href={g.footer.href} onClick={close}>
+                          {g.footer.label} <span aria-hidden>→</span>
                         </a>
                       </li>
                     ) : null}
@@ -87,10 +94,16 @@ export function MobileNav({ groups, logInUrl }: { groups: NavGroup[]; logInUrl: 
               </li>
             ),
           )}
-          <li>
-            <a href={logInUrl}>Log in</a>
-          </li>
         </ul>
+        <div className="k-sheet-cta">
+          <a className="k-btn k-btn-primary k-btn-lg" href={site.getStartedUrl}>
+            Start your free trial <span aria-hidden>→</span>
+          </a>
+          <a className="k-btn k-btn-ghost k-btn-lg" href={logInUrl}>
+            Log in
+          </a>
+          <p>{site.pricing.trialDays}-day free trial. Cancel any time.</p>
+        </div>
       </div>
     </>
   );

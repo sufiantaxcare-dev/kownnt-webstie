@@ -16,7 +16,7 @@ export function Header(): React.JSX.Element {
             Log in
           </a>
           <a className="k-btn k-btn-white k-btn-sm" href={site.getStartedUrl}>
-            Get started <span aria-hidden>→</span>
+            Get started <span className="k-hide-xs" aria-hidden>→</span>
           </a>
           <MobileNav groups={groups} logInUrl={site.logInUrl} />
         </div>

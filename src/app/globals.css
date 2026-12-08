@@ -6119,3 +6119,202 @@ a.k-post:hover {
   background: #3b6cf6;
   box-shadow: 0 6px 18px -6px rgba(59, 108, 246, 0.8);
 }
+
+/* ==========================================================================
+   21. Small phones (360-420px): header fits without pushing the page sideways
+   ========================================================================== */
+@media (max-width: 420px) {
+  .k-header-inner {
+    gap: 12px;
+  }
+  .k-header-actions {
+    gap: 8px;
+  }
+  .k-header-actions .k-btn-sm {
+    padding-inline: 14px;
+  }
+  .k-hide-xs {
+    display: none;
+  }
+  .k-menu-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
+/* Belt and braces: nothing can make the page scroll sideways. Only on body: on html it stops
+   the sticky header from sticking while the phone menu locks scrolling. */
+body {
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   22. Phone layout pass (docs/HOME_PAGE_PLAN.md, "mobile")
+   ========================================================================== */
+@media (max-width: 560px) {
+  /* Comparison table: all three columns fit, no sideways scrolling. */
+  .k-compare table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 0.85rem;
+  }
+  .k-compare thead th:first-child {
+    width: 40%;
+  }
+  .k-compare th,
+  .k-compare td {
+    padding: 10px 10px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Feature showcase: all six tabs visible as a 3 x 2 grid. */
+  .k-ft-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+  .k-ft-tab {
+    flex: none;
+    gap: 6px;
+    padding: 14px 6px 12px;
+    font-size: 0.76rem;
+    border-right: 1px solid var(--k-line) !important;
+  }
+  .k-ft-tab:nth-child(3n) {
+    border-right: 0 !important;
+  }
+  .k-ft-tab:nth-child(-n + 3) {
+    border-bottom: 1px solid var(--k-line) !important;
+  }
+  .k-ft-tab-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .k-ft-panel {
+    padding: 22px 18px;
+  }
+
+  /* How it works: compact rows, number on the left. */
+  .k-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .k-steps::before {
+    display: none;
+  }
+  .k-step {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 16px;
+  }
+  .k-step-n {
+    grid-row: span 2;
+    font-size: 1.5rem;
+  }
+  .k-step-who {
+    justify-self: start;
+    margin: 0 0 6px;
+  }
+
+  /* Main buttons: full width, easy to tap. */
+  .k-hero-actions,
+  .k-tpl-hero .k-actions,
+  .k-ctap .k-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .k-hero-actions .k-btn,
+  .k-tpl-hero .k-actions .k-btn,
+  .k-ctap .k-actions .k-btn {
+    justify-content: center;
+    width: 100%;
+  }
+  .k-hero-facts {
+    gap: 8px 16px;
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 560px) {
+  .k-compare .k-chip-tag {
+    border-radius: 8px;
+    white-space: normal;
+    line-height: 1.35;
+  }
+}
+
+/* Phone menu, second design: photo rows like the desktop menu, buttons at the bottom. */
+.k-sheet:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  animation: k-ft-in 250ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.k-sheet .k-sheet-group ul.k-sheet-rows {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0 16px;
+}
+.k-sheet .k-sheet-group a.k-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px;
+  border-radius: 14px;
+  color: #fff;
+  transition: background-color 200ms;
+}
+.k-sheet .k-sheet-group a.k-sheet-row:hover,
+.k-sheet .k-sheet-group a.k-sheet-row:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+.k-sheet-row .k-nav-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+.k-sheet-row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.k-sheet-row-text strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.k-sheet-row-text span {
+  color: var(--k-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.k-sheet .k-sheet-group a.k-sheet-foot {
+  padding: 10px 8px;
+  color: var(--k-link);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.k-sheet-cta {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+.k-sheet .k-sheet-cta a {
+  display: flex;
+  justify-content: center;
+  padding: 0 22px;
+  border-bottom: 0;
+  font-family: var(--k-font-body);
+  font-size: 1rem;
+}
+.k-sheet-cta p {
+  color: var(--k-faint);
+  font-size: 0.85rem;
+  text-align: center;
+}
+/* Phone menu open: solid header, so nothing shows behind the close button. */
+.k-header:has(.k-menu-btn[aria-expanded='true']) {
+  background: var(--k-bg);
+  border-bottom-color: var(--k-line);
+}
