@@ -7,3 +7,12 @@
   NODE_VERSION = "22"
   # Preview site: show draft pages in the menus (with the draft bar). Not for the kownt.ai upload.
   NEXT_PUBLIC_SHOW_DRAFTS = "1"
+
+# Preview site only: keep kownt-ai.netlify.app (and its draft pages) out of search
+# engines. kownt.ai itself is served from SiteGround and never reads this file.
+# Remove this block if kownt.ai is ever served from this Netlify site.
+# Check: node scripts/check-preview-noindex.mjs
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
