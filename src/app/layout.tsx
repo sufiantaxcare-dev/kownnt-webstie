@@ -1,15 +1,13 @@
-import type { Metadata, Viewport } from 'next';
-import { Manrope, Plus_Jakarta_Sans } from 'next/font/google';
-import './globals.css';
+import type { Metadata } from 'next';
+import { Geist, Manrope, Plus_Jakarta_Sans } from 'next/font/google';
 import { site } from '@/content/site';
-import { Header } from '@/components/header';
-import { Footer } from '@/components/footer';
 import { JsonLd } from '@/components/json-ld';
-import { SiteMotion } from '@/components/site-motion';
 import { OG_IMAGE } from '@/lib/seo';
 
 // Self-hosted by next/font at build time: no request to Google from visitors' browsers.
 const display = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap', variable: '--k-font-display', weight: ['600', '700', '800'] });
+// The new design (route group (v2)) uses Geist; pages still on the old design (classic) use the two fonts above.
+const geist = Geist({ subsets: ['latin'], display: 'swap', variable: '--font-geist', weight: ['400', '500', '600', '700'] });
 const body = Manrope({ subsets: ['latin'], display: 'swap', variable: '--k-font-body', weight: ['400', '500', '600', '700'] });
 
 export const metadata: Metadata = {
@@ -46,30 +44,19 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  themeColor: '#050a1c',
-  colorScheme: 'dark',
-};
 
 export default function RootLayout({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     // suppressHydrationWarning: the inline script adds `k-js` before React hydrates.
-    <html lang="en-GB" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang="en-GB" className={`${display.variable} ${body.variable} ${geist.variable}`} suppressHydrationWarning>
       <head>
         {/* Marks that JavaScript runs, so scroll reveals may start hidden. Without it, everything shows. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('k-js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('k-js','js')" }} />
       </head>
       {/* Browser extensions (ColorZilla, Grammarly...) add attributes to <body> before React loads. */}
       <body suppressHydrationWarning>
-        <a className="k-skip" href="#main">
-          Skip to content
-        </a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <SiteMotion />
+        {/* Each route group adds its own header, main and footer: (classic) the old design, (v2) the new one. */}
+        {children}
         <JsonLd
           data={{
             '@context': 'https://schema.org',

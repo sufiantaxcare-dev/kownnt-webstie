@@ -1,0 +1,93 @@
+/* Blocks group B: ScrollStory (.bk-story) and ReceiptSnap (.bk-snap). Reuses .laptop, .iphone and .snap from v2.css. */
+
+/* ScrollStory */
+.bk-story{position:relative;padding-bottom:clamp(40px,6vw,80px)}
+.bk-head{padding-top:clamp(88px,11vw,140px)}
+.bk-pin{position:relative;height:calc(100vh + var(--n,3)*70vh)}
+.bk-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;padding:84px 0 28px}
+.bk-sticky>.wrap{width:100%}
+.bk-grid{display:grid;grid-template-columns:minmax(260px,4fr) 7fr;gap:clamp(32px,5vw,72px);align-items:center}
+.bk-story[data-frame="phone"] .bk-grid{grid-template-columns:1fr 1fr}
+
+.bk-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.bk-steps button{display:grid;grid-template-columns:34px 1fr;column-gap:12px;row-gap:6px;width:100%;padding:14px 0 16px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;opacity:.45;transition:opacity .4s}
+.bk-steps button:hover{opacity:.75}
+.bk-steps li[data-on="true"] button{opacity:1}
+.bk-steps button:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:6px}
+.bk-track{grid-column:1/-1;height:2px;background:var(--line2);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.bk-track i{display:block;height:100%;width:calc(var(--f,0)*100%);background:var(--ink)}
+.bk-n{font-size:13px;font-weight:600;color:var(--slate);padding-top:4px}
+.bk-st{font-size:19px;font-weight:600;letter-spacing:-.01em;color:var(--ink);line-height:1.3}
+.bk-sb{grid-column:2;font-size:15px;line-height:1.5;color:var(--slate)}
+
+.bk-frame{position:relative;min-width:0}
+.bk-frame .laptop{width:min(100%,calc((100vh - 220px)*1.5))}
+.bk-scr{position:relative}
+.bk-screens{position:absolute;inset:0}
+.bk-scr .bk-screens img[data-pos="prev"]{transform:translateY(-3%) scale(.985)}
+.bk-scr .bk-screens img[data-pos="next"]{transform:translateY(3%) scale(.985)}
+
+/* phone frame */
+.bk-frame[data-frame="phone"]{display:flex;justify-content:center}
+.bk-phone{--w:min(300px,calc((100vh - 170px)*.43))}
+.bk-phone .bk-screens img{opacity:0;transition:opacity .6s var(--ease),transform .9s var(--ease)}
+.bk-phone .bk-screens img[data-on="true"]{opacity:1;transform:none}
+
+/* browser-window frame */
+.bk-win{width:min(100%,calc((100vh - 230px)*1.6));margin:0 auto;border-radius:14px;overflow:hidden;background:#fff;border:1px solid rgba(11,16,32,.08);box-shadow:var(--shadow-lg)}
+.bk-win-bar{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;background:#f3f5f9;border-bottom:1px solid var(--line)}
+.bk-win-bar i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.bk-win-bar span{margin:0 auto;padding:3px 14px;border-radius:7px;background:#fff;font-size:12px;color:var(--slate);transform:translateX(-24px)}
+.bk-win-scr{aspect-ratio:16/10;overflow:hidden}
+.bk-win-scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;transition:opacity .6s var(--ease),transform .9s var(--ease)}
+.bk-win-scr img.panel{object-fit:contain;background:#f3f5f9}
+.bk-win-scr img[data-on="true"]{opacity:1;transform:none}
+
+/* overlay layers on a screen (notes, callouts) */
+.bk-layer{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .45s var(--ease),transform .55s var(--ease)}
+.bk-layer[data-on="true"]{opacity:1;transform:none;transition-delay:.35s}
+.bk-note{position:absolute;display:flex;flex-direction:column;gap:6px;max-width:min(270px,44%);padding:12px 14px;border-radius:14px;background:#fff;border:1px solid rgba(11,16,32,.06);box-shadow:var(--shadow-lg);font-size:13px;line-height:1.4;color:var(--ink2)}
+.bk-note b{font-weight:600;color:var(--ink)}
+.bk-note-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--slate)}
+.bk-note .ci{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;background:var(--blue-soft);color:var(--blue)}
+.bk-note .ci.ok{background:#e3f5ec;color:var(--ok)}
+.bk-note .ico{width:13px;height:13px;stroke-width:2.2}
+
+/* stacked list: phones and reduced motion */
+.bk-mobile{display:none}
+.bk-mobile figure{margin:0;display:grid;gap:22px}
+.bk-mshot{border-radius:16px;overflow:hidden;background:#fff;border:1px solid rgba(11,16,32,.08);box-shadow:var(--shadow-lg)}
+.bk-mshot img{display:block;width:100%;height:auto}
+.bk-mshot-phone{width:min(260px,72%);margin:0 auto;border-radius:34px;border:7px solid #0d0f14;box-shadow:0 0 0 1px #2c313c,0 30px 60px -24px rgba(11,16,32,.45)}
+.bk-mobile figcaption{display:grid;grid-template-columns:34px 1fr;column-gap:12px;row-gap:6px}
+.bk-mobile figcaption h3{font-size:19px;letter-spacing:-.01em;line-height:1.3}
+.bk-mobile figcaption p{grid-column:2;font-size:15px;line-height:1.5;color:var(--slate)}
+@media (max-width:900px),(prefers-reduced-motion:reduce){
+  .bk-pin{display:none}
+  .bk-mobile{display:grid;gap:56px;padding-top:48px}
+}
+@media (min-width:901px) and (prefers-reduced-motion:reduce){
+  .bk-mobile{grid-template-columns:repeat(2,1fr);gap:56px 40px}
+  .bk-story[data-frame="phone"] .bk-mobile{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+}
+
+/* ReceiptSnap */
+.bk-snap{width:100%;max-width:600px;margin:0 auto}
+.bk-snap-stage{position:relative;container-type:inline-size;border-radius:28px;background:var(--mist);aspect-ratio:1/1;overflow:hidden}
+@media (max-width:560px){.bk-snap-stage{aspect-ratio:4/5}}
+.sec-mist .bk-snap-stage{background:#fff;box-shadow:0 0 0 1px rgba(11,16,32,.05)}
+.bk-snap-stage .cam-phone{--w:clamp(118px,37cqi,205px)}
+.bk-tag{position:absolute;top:16px;right:16px;z-index:3;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.9);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--slate)}
+.sec-mist .bk-tag{background:var(--mist);border-color:transparent}
+@container (max-width:440px){
+  .bk-snap-stage .snap-read{width:56%;right:4%;top:15%;padding:10px 12px}
+  .bk-snap-stage .snap-read dl div{font-size:12px;gap:8px;padding:5px 0}
+  .bk-snap-stage .sr-h{font-size:13px}
+  .bk-snap-stage .snap-bank{width:72%;right:4%;bottom:18%}
+  .bk-snap-stage .snap-steps button{padding:5px 10px 5px 5px;font-size:12px}
+  .bk-tag{top:12px;right:12px;font-size:11px}
+}
+
+/* gallery-only layout (/design/blocks) */
+.bk-gal-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+@media (max-width:860px){.bk-gal-grid{grid-template-columns:1fr}}

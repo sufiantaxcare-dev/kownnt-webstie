@@ -78,7 +78,7 @@ export const article: Article = {
       body: (
         <>
           <p>Filing late and paying late are separate, and each has its own penalties.</p>
-          <div className="k-table-wrap">
+          <div className="ct-table-wrap">
             <table>
               <caption>Late filing</caption>
               <thead>
@@ -153,7 +153,7 @@ export const article: Article = {
           Sam started as a self-employed electrician in 2025. Their tax and National Insurance for 2025 to 2026 comes to
           £6,000, and it is their first year, so they have made no payments on account.
         </p>
-        <dl className="k-sum">
+        <dl className="ct-sum">
           <div>
             <dt>Balance for 2025 to 2026</dt>
             <dd>£6,000</dd>
@@ -162,7 +162,7 @@ export const article: Article = {
             <dt>First payment on account for 2026 to 2027 (half of £6,000)</dt>
             <dd>£3,000</dd>
           </div>
-          <div className="k-sum-total">
+          <div className="ct-sum-total">
             <dt>Due on 31 January 2027</dt>
             <dd>£9,000</dd>
           </div>
@@ -201,5 +201,6 @@ export const article: Article = {
     { label: 'GOV.UK: Understand your Self Assessment tax bill: payments on account', url: 'https://www.gov.uk/understand-self-assessment-bill/payments-on-account' },
     { label: 'GOV.UK: If you cannot pay your tax bill on time', url: 'https://www.gov.uk/difficulties-paying-hmrc' },
   ],
+  tools: [{ after: 'checklist', href: '/tools/mtd-checker' }],
   related: ['/tools/mtd-checker', '/sole-traders', '/blog'],
 };

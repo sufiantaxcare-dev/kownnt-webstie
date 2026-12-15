@@ -1,0 +1,12 @@
+export { Hero } from './hero';
+export { Proof } from './proof';
+export { Film } from './film';
+export { Tour } from './tour';
+export { Features } from './features';
+export { AppBand } from './app-band';
+export { Mtd } from './mtd';
+export { Who } from './who';
+export { Security } from './security';
+export { Pricing } from './pricing';
+export { Faq } from './faq';
+export { Close } from './close';

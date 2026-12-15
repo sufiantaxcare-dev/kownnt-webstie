@@ -73,7 +73,7 @@ export const PAGES: SitePage[] = [
   // Company
   { href: '/about', label: 'About us', blurb: 'Who we are and why we built kownt.ai.', group: 'company', status: 'draft' },
   { href: '/security', label: 'Security', blurb: 'How we protect your data.', group: 'company', status: 'planned' },
-  { href: '/contact', label: 'Contact', blurb: 'Email us or book a demo.', group: 'company', status: 'planned' },
+  { href: '/contact', image: '/images/menu/contact.webp', label: 'Contact', blurb: 'Email us or book a demo.', group: 'company', status: 'draft' },
 
   // Legal
   { href: '/privacy', label: 'Privacy policy', blurb: 'What we collect and your rights.', group: 'legal', status: 'live', updated: '2026-12-03' },
@@ -117,7 +117,7 @@ export function mainNav(): NavGroup[] {
       footer: { href: '/product', label: 'See the whole product tour' },
     },
     { label: 'Solutions', items: pagesIn('solutions') },
-    { label: 'Resources', items: [...pagesIn('blog'), ...pagesIn('tools'), ...linkable(['/support'])] },
+    { label: 'Resources', items: [...pagesIn('blog'), ...pagesIn('tools'), ...linkable(['/support', '/contact'])] },
     { label: 'Pricing', href: '/pricing', items: [] },
   ];
   return groups.filter((g) => g.href || g.items.length > 0);
@@ -134,7 +134,8 @@ export function footerNav(): NavGroup[] {
       label: 'Company',
       items: [
         ...short(pagesIn('company')),
-        { href: `mailto:${site.email}`, label: 'Contact us' },
+        // The contact page replaces the plain email link once it is published.
+        ...(linkable(['/contact']).length ? [] : [{ href: `mailto:${site.email}`, label: 'Contact us' }]),
         { href: site.demoUrl, label: 'Book a demo' },
         { href: site.owner.website, label: site.owner.tradingName },
       ],
@@ -144,5 +145,5 @@ export function footerNav(): NavGroup[] {
 
 /** The small links in the footer's bottom bar. */
 export function legalLinks(): NavItem[] {
-  return [...pagesIn('legal'), { href: '/#email', label: 'How we use your email' }, { href: '/#security', label: 'Security' }];
+  return [...pagesIn('legal'), { href: '/privacy#google-microsoft', label: 'How we use your email' }, { href: '/#security', label: 'Security' }];
 }

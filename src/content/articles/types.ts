@@ -17,6 +17,8 @@ export type Article = {
   example?: { after: string; title: string; body: React.ReactNode };
   /** A real app screen, placed after the section with this id. */
   appCard?: { after: string; title: string; body: string; shot: Shot };
+  /** "Try the tool" cards: a free tool page, placed after the section with this id. Shown only while the tool page is published. */
+  tools?: Array<{ after: string; href: string }>;
   faq: Faq[];
   sources: Array<{ label: string; url: string }>;
   related: string[];

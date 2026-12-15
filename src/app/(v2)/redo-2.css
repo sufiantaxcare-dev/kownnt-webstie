@@ -1,0 +1,57 @@
+/* Step 2 redo, group 2 (docs/PAGES_REDESIGN_PLAN_V2.md §5): /app, /accountants and /pricing on the blocks. Prefix r2-. */
+
+/* ---------- /app: navy hero (the header turns dark over it via data-hdr-dark) ---------- */
+.ap-navy .pg-hero{background:radial-gradient(900px 520px at 78% 30%,rgba(5,105,214,.32),transparent 70%),var(--navy);color:var(--on-navy)}
+.ap-navy .pg-hero::before{background-image:radial-gradient(#2a3760 1px,transparent 1.2px);opacity:.9}
+.ap-navy .pg-title{color:#fff}
+.ap-navy .pg-title-2{color:#8793b5}
+.ap-navy .pg-hero .lead,.ap-navy .pg-note{color:var(--on-navy2)}
+.ap-navy .pg-note a{color:#fff}
+.ap-navy .eyebrow{color:#7fb6ff}
+.ap-navy .crumbs ol,.ap-navy .crumbs a{color:var(--on-navy2)}
+.ap-navy .crumbs a:hover{color:#fff}
+.ap-navy .crumbs [aria-current]{color:var(--on-navy)}
+.ap-navy .crumbs li+li::before{border-color:#4a5680}
+.ap-navy .deco .pm{color:#3d4d7c}
+.ap-navy .ap-store[aria-disabled="true"]{background:var(--navy2);color:var(--on-navy);border-color:var(--navy-line)}
+.ap-navy .ap-qr{background-color:var(--navy2);border-color:var(--navy-line);box-shadow:none}
+.ap-navy .ap-qr b{color:#fff}
+.ap-navy .ap-qr p{color:var(--on-navy2)}
+.ap-navy .ap-qr small{color:#7fb6ff}
+.ap-navy .ap-fan::before{background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
+.ap-navy .ap-fan .iphone{box-shadow:0 0 0 1px #2c313c,inset 0 0 0 1px #3a404c,0 50px 100px -30px rgba(0,0,0,.75)}
+.ap-navy .ap-fan-c{filter:drop-shadow(0 0 60px rgba(90,169,255,.18))}
+
+/* ---------- /app: receipt snap beside its words ---------- */
+.r2-snap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:center}
+.r2-snap-copy{display:flex;flex-direction:column;gap:22px}
+.r2-snap-copy .sec-head{margin:0;text-align:left}
+.r2-ticks{flex-direction:column;align-items:flex-start;gap:12px}
+.r2-ticks li{font-size:16px;color:var(--ink2)}
+.r2-snap-demo{min-width:0}
+@media (max-width:960px){.r2-snap{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- /accountants: sample client list floating on the hero photo ---------- */
+.r2-clients{position:absolute;right:-18px;top:24px;width:min(300px,62%);padding:14px 16px 10px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:2;animation:r2-float 7s var(--ease) infinite}
+.r2-clients-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px}
+.r2-clients-h span{font-size:11.5px;font-weight:600;color:var(--slate);background:var(--mist,#f3f6fb);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.r2-clients ul{list-style:none;margin:0;padding:0}
+.r2-clients li{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13.5px;color:var(--ink2);border-top:1px solid var(--line)}
+.r2-clients li:first-child{border-top:0}
+.r2-av{width:28px;height:28px;flex:none;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:600;background:var(--blue-soft);color:var(--blue)}
+.r2-clients em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:600;white-space:nowrap;padding:3px 8px;border-radius:999px;background:#f1f3f7;color:var(--slate)}
+.r2-clients em[data-pay="firm"]{background:#e3f5ec;color:var(--ok)}
+@keyframes r2-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){.r2-clients{animation:none}}
+@media (max-width:960px){.r2-clients{right:12px}}
+@media (max-width:600px){.r2-clients{position:relative;right:auto;top:auto;width:auto;margin:-28px 10px 16px;animation:none}}
+
+/* ---------- /pricing: the trial length, counted ---------- */
+.pp-trial-big{display:flex;align-items:baseline;justify-content:center;gap:14px;margin:-8px 0 clamp(28px,4vw,44px);color:var(--slate);font-size:17px}
+.pp-trial-big b{font-size:clamp(56px,7vw,88px);font-weight:600;letter-spacing:-.05em;line-height:1;color:var(--blue)}
+
+/* The shared-entry photo is full width on phones; its pre-reveal zoom would sit past the screen edge (clipped, but measured). */
+@media (max-width:560px){#acChat [data-wipe] img{transform:none}}
+
+/* /pricing: the plan cards sit straight under the hero, as on home. */
+.pg-hero + #plans{padding-top:0;margin-top:clamp(-56px,-4vw,-24px);position:relative}

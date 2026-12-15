@@ -1,0 +1,101 @@
+/* Step 2 rebuild, group 3 (docs/PAGES_REDESIGN_PLAN_V2.md §5): sole traders, vs Xero, about, MTD checker.
+   Blocks bring their own styles (blocks-a/b/c.css); these rules only place them on these pages. Prefix r3-. */
+
+/* ---------- Sole traders: worries beside the photo ---------- */
+.r3-fixes-sec .bk-people{align-items:start}
+.r3-fixes-sec .bk-people-art{position:sticky;top:110px}
+.r3-fixes-sec .bk-people-copy .sec-head{margin-bottom:28px}
+.r3-fixes{max-width:none}
+.r3-fixes li{box-shadow:0 1px 2px rgba(11,16,32,.04);transition:transform .25s ease,box-shadow .25s ease}
+.r3-fixes li:hover{transform:translateY(-2px);box-shadow:0 18px 40px -24px rgba(11,16,32,.3)}
+.r3-caption{margin:20px 0 0;color:var(--slate);font-size:14.5px}
+@media (max-width:900px){.r3-fixes-sec .bk-people-art{position:relative;top:auto}}
+.r3-feature-cards .pg-card{background:#fff}
+
+/* ---------- vs Xero: the split picture in the hero ---------- */
+.r3-vs{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:center}
+.r3-vs-card{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-lg)}
+.r3-vs-card[data-ours="true"]{border:2px solid var(--blue);box-shadow:0 2px 4px rgba(5,105,214,.08),0 40px 80px -36px rgba(5,105,214,.45)}
+.r3-vs-card[data-ours="false"]{background:#f6f8fb;box-shadow:0 24px 50px -32px rgba(11,16,32,.35);padding:26px 22px}
+.r3-vs-name{display:flex;align-items:center;gap:10px;margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.r3-vs-card[data-ours="false"] .r3-vs-name{color:var(--slate)}
+.r3-vs-shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:#0b1020}
+.r3-vs-shot img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.r3-vs ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+.r3-vs li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.r3-vs li .ico{width:22px;height:22px;padding:4px;border-radius:50%;background:var(--blue-soft);color:var(--blue);stroke-width:2.6}
+.r3-vs-card[data-ours="false"] li .ico{background:#e9edf3;color:var(--slate)}
+.r3-vs-mid{position:absolute;left:56.5%;top:50%;translate:-50% -50%;z-index:2;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:14px;font-weight:700;letter-spacing:.02em;box-shadow:0 0 0 6px #fff,0 14px 30px -10px rgba(11,16,32,.55)}
+.r3-vs-hero .pg-hero-art{padding-bottom:0}
+@media (max-width:640px){
+  .r3-vs{grid-template-columns:minmax(0,1fr);gap:0}
+  .r3-vs-mid{position:relative;left:auto;top:auto;translate:none;justify-self:center;margin:-14px 0}
+}
+
+/* ---------- vs Xero: choose-if cards ---------- */
+.r3-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
+.r3-choose-card{display:flex;flex-direction:column;gap:16px;padding:clamp(24px,3vw,38px);border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(11,16,32,.04)}
+.r3-choose-card[data-ours="true"]{border:2px solid var(--blue);box-shadow:0 2px 4px rgba(5,105,214,.08),0 30px 60px -30px rgba(5,105,214,.4)}
+.r3-choose-card[data-ours="false"] .tp-vs-best span{color:var(--slate)}
+.r3-choose-card[data-ours="false"]{background:#fbfcfe}
+.r3-choose-sub{margin:0;font-size:14.5px;color:var(--slate)}
+.r3-theywin{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.r3-theywin li{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:#f1f4f8}
+.r3-theywin strong{font-weight:600;color:var(--ink)}
+.r3-theywin span{font-size:15px;line-height:1.5;color:var(--ink2)}
+@media (max-width:760px){.r3-choose{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- vs Xero: switching steps beside the photo ---------- */
+#switch .bk-people-copy .sec-head{margin-bottom:24px}
+.r3-steps{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:12px}
+.r3-steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.r3-steps li>span:last-child{display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.r3-steps strong{font-weight:600;color:var(--ink);font-size:16px}
+.r3-step-n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:700;font-size:15px}
+
+/* ---------- About ---------- */
+.r3-hero-photo{position:relative}
+.r3-hero-photo .tp-photo{--wr:22px}
+.r3-hero-chip{position:absolute;left:-28px;bottom:-24px;z-index:2}
+@media (max-width:960px){.r3-hero-chip{left:12px;bottom:-20px}}
+.r3-values{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.r3-values li{display:flex;flex-direction:column;gap:8px;padding:12px 12px 26px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(11,16,32,.04)}
+.r3-value-photo{display:block;aspect-ratio:4/3;border-radius:14px;overflow:hidden;margin-bottom:12px;background:var(--stone);--wr:14px}
+.r3-value-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.r3-values li:hover .r3-value-photo img{transform:scale(1.04)}
+.r3-values h3,.r3-values p{margin:0;padding:0 12px}
+.r3-values p{color:var(--ink2)}
+@media (max-width:860px){.r3-values{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- MTD checker: the tool in the hero ---------- */
+.r3-tool-hero .pg-hero-art[data-drift]{translate:none}
+@media (min-width:961px){
+  .r3-tool-hero .pg-hero-grid{grid-template-columns:minmax(0,1fr);gap:clamp(28px,3vw,40px);margin-top:clamp(12px,2vw,24px)}
+  .r3-tool-hero .pg-hero-copy{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(32px,5vw,80px);row-gap:18px;align-items:end;padding-top:0}
+  .r3-tool-hero .pg-hero-copy>*{grid-column:2}
+  .r3-tool-hero .pg-hero-copy>.eyebrow{grid-column:1;grid-row:1}
+  .r3-tool-hero .pg-hero-copy>h1{grid-column:1;grid-row:2/span 2;margin:0;align-self:start}
+  .r3-tool-hero .pg-hero-copy>.lead{grid-row:2}
+  .r3-tool-hero .pg-hero-copy>.pg-note{grid-row:3}
+  .r3-tool-hero .pg-hero-art{padding:0;max-width:none;width:100%}
+  .r3-tool-hero .ct-tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(28px,4vw,56px);row-gap:22px;align-items:start}
+  .r3-tool-hero .ct-tool>*{grid-column:1}
+  .r3-tool-hero .ct-tool>.ct-step-answer{grid-column:2;grid-row:1/span 3;padding:clamp(20px,2.4vw,28px);border-radius:18px;background:#f5f8fc;border:1px solid var(--line)}
+}
+.r3-next{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.r3-next li{position:relative;display:flex;flex-direction:column;gap:12px;background:#fff}
+.r3-next li p{margin:0;color:var(--ink2);flex:1}
+.r3-next-n{position:absolute;top:22px;right:24px;font-size:13px;font-weight:600;color:var(--slate)}
+@media (max-width:860px){.r3-next{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Polish after the first screenshots ---------- */
+.r3-fixes-sec .bk-people-copy .sec-head .h1{font-size:clamp(32px,3.6vw,48px)}
+.r3-choose-card .r3-choose-go{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.r3-choose-sub b{color:var(--ink);font-weight:600}
+@media (min-width:900px){
+  .tp-story-solo{max-width:none}
+  .tp-story-solo .tp-story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:clamp(40px,6vw,96px);align-items:start}
+  .tp-story-solo .tp-story>.eyebrow{grid-column:1;grid-row:1}
+  .tp-story-solo .tp-story>h2{grid-column:1;grid-row:2;margin:0}
+  .tp-story-solo .tp-story>.tp-story-body{grid-column:2;grid-row:1/span 2;padding-top:6px}
+}

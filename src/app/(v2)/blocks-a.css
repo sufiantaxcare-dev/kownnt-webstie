@@ -1,0 +1,136 @@
+/* Page blocks, group A (docs/PAGES_REDESIGN_PLAN_V2.md §4): StageHero, ProofStrip, PeopleSplit, NavyBand.
+   Every class starts bk-. Reuses the home look from v2.css (.lid/.lscr/.lbase, .iphone, .chip, .float, .proof,
+   .ribbon, data-rv/data-wipe/data-split) but never the home page's element IDs or scroll variables. */
+
+/* ---------- StageHero ---------- */
+.bk-stage{position:relative;padding:clamp(28px,4vw,44px) 0 clamp(48px,6vw,80px);background:radial-gradient(1200px 620px at 50% -12%,rgba(5,105,214,.18),transparent 70%),linear-gradient(#edf3fb,#fff 72%);overflow:hidden}
+.bk-stage::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#c9d3e3 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:radial-gradient(ellipse 50% 40% at 50% 8%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse 50% 40% at 50% 8%,#000 10%,transparent 70%);opacity:.6}
+.bk-stage>.wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(40px,5vw,64px)}
+.bk-stage .crumbs{align-self:stretch;margin-bottom:calc(clamp(40px,5vw,64px)*-1 + 12px)}
+.bk-stage .crumbs ol{justify-content:center}
+.bk-stage .pm-ribbon{top:auto;bottom:4%;height:60%;opacity:.75;-webkit-mask-image:linear-gradient(transparent 10%,#000 60%);mask-image:linear-gradient(transparent 10%,#000 60%)}
+.bk-stage-copy{display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;max-width:1000px;margin-top:clamp(16px,2.5vw,32px)}
+.bk-stage-copy .proofline{align-self:center}
+.bk-stage-title{font-size:clamp(40px,5.6vw,76px);line-height:1.02;letter-spacing:-.045em;color:var(--ink);text-wrap:balance}
+.bk-stage-title-2{display:block;color:#636b80}
+.bk-stage-title .wm2{padding-bottom:.1em;margin-bottom:-.1em}
+.bk-stage-copy .lead{max-width:36em;margin:0 auto}
+.bk-stage-copy .cta-row,.bk-stage-copy .ticks{justify-content:center}
+.bk-stage-art{position:relative;width:100%;max-width:1120px;container-type:inline-size;display:flex;justify-content:flex-start;padding:0 0 48px;translate:0 var(--sy,0px)}
+.bk-stage-art::after{content:"";position:absolute;left:6%;right:2%;bottom:14px;height:46px;z-index:-1;background:radial-gradient(closest-side,rgba(11,16,32,.2),transparent);filter:blur(4px);pointer-events:none}
+.bk-laptop{width:80%;margin:0 0 0 2%;perspective:1800px}
+.bk-laptop .lid{box-shadow:0 0 0 1.5px #c6cad2,0 0 0 2.5px #8e939c,inset 0 0 0 1px #1c1f26,0 50px 90px -40px rgba(11,16,32,.45)}
+.bk-stage-phone{position:absolute;right:1%;bottom:26px;--w:18cqw;z-index:2}
+.bk-stage-phone .iphone{box-shadow:0 0 0 1px #2c313c,inset 0 0 0 1px #3a404c,-24px 40px 70px -20px rgba(11,16,32,.5),0 14px 24px -10px rgba(11,16,32,.3)}
+.bk-chip-a{right:0;top:40px}
+.bk-chip-b{left:0;bottom:96px}
+.bk-chip-bar{flex-direction:column;align-items:stretch;gap:8px;min-width:244px}
+.bk-chip-bar .row{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.bk-chip-bar .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+/* the lid opens, the phone and chips come in after it (only once the art is seen) */
+.js .bk-stage-art .lid{transform-origin:50% 100%;transform:rotateX(-24deg) scale(.96);transition:transform 1.4s var(--ease) .35s}
+.js .bk-stage-art.in .lid{transform:none}
+.js .bk-stage-art .bk-stage-phone{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease) .9s,transform 1s var(--ease) .9s}
+.js .bk-stage-art .bk-chip{opacity:0;transform:translateY(16px) scale(.96);transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.js .bk-stage-art .bk-chip-a{transition-delay:1.2s}
+.js .bk-stage-art .bk-chip-b{transition-delay:1.4s}
+.js .bk-stage-art.in .bk-stage-phone,.js .bk-stage-art.in .bk-chip{opacity:1;transform:none}
+@media (max-width:960px){
+  .bk-laptop{width:84%;margin:0}
+  .bk-stage-phone{right:0;bottom:12px;--w:19cqw}
+  .bk-stage-art{padding-bottom:28px;translate:none}
+  .bk-chip-a{display:none}
+  .bk-chip-b{bottom:60px}
+}
+@media (max-width:560px){
+  .bk-stage-art{padding:0 0 36px}
+  .bk-laptop{width:92%;margin:0 0 0 4%}
+  .bk-laptop .lid{border-radius:12px 12px 5px 5px}
+  .bk-stage-phone{--w:116px;right:-6px;bottom:0}
+  .bk-chip-b{left:-6px;bottom:0}
+  .bk-chip-b .chip{max-width:200px}
+  .bk-chip-bar{min-width:0;width:180px}
+}
+
+/* ---------- ProofStrip ---------- */
+.bk-proof ul{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.bk-proof li p{margin:0}
+.bk-proof li .ico{flex:none}
+@media (max-width:960px){.bk-proof ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.bk-proof ul{grid-template-columns:1fr}}
+
+/* ---------- PeopleSplit ---------- */
+.bk-people{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:center}
+.bk-people[data-flip="true"] .bk-people-art{order:2}
+.bk-people-art{position:relative;padding:0 0 36px}
+.bk-people-photo{border-radius:24px;overflow:hidden;aspect-ratio:5/4.6;background:var(--stone);--wr:24px;box-shadow:0 40px 80px -40px rgba(11,16,32,.35)}
+.bk-people-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.bk-people-chip{left:-28px;bottom:0}
+.bk-people[data-flip="true"] .bk-people-chip{left:auto;right:-28px}
+.bk-people-phone{position:absolute;right:-24px;bottom:-8px;--w:clamp(120px,11vw,160px);z-index:2}
+.bk-people[data-flip="true"] .bk-people-phone{right:auto;left:-24px}
+.bk-people-phone .iphone{box-shadow:0 0 0 1px #2c313c,inset 0 0 0 1px #3a404c,-18px 34px 60px -20px rgba(11,16,32,.5)}
+.bk-people-copy{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.bk-people-copy>h2,.bk-people-copy>h3{font-size:clamp(30px,3.4vw,46px);line-height:1.06;letter-spacing:-.04em;color:var(--ink)}
+.bk-people-copy>p{font-size:17px;line-height:1.6;color:var(--slate);max-width:34em}
+@media (max-width:1100px){.bk-people-chip{left:-12px}.bk-people[data-flip="true"] .bk-people-chip{right:-12px}.bk-people-phone{right:-8px}.bk-people[data-flip="true"] .bk-people-phone{left:-8px}}
+@media (max-width:860px){
+  .bk-people{grid-template-columns:minmax(0,1fr);gap:40px}
+  .bk-people[data-flip="true"] .bk-people-art{order:0}
+  .bk-people-photo{aspect-ratio:4/3.4}
+  .bk-people-chip,.bk-people[data-flip="true"] .bk-people-chip{left:8px;right:auto}
+  .bk-people-phone,.bk-people[data-flip="true"] .bk-people-phone{right:8px;left:auto;--w:104px}
+}
+
+/* ---------- NavyBand ---------- */
+.bk-band{position:relative;background:var(--navy);color:var(--on-navy);overflow:clip}
+.bk-band-ribbon{left:0;width:100%;top:auto;bottom:0;height:70%;min-height:360px;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 70%);mask-image:linear-gradient(90deg,transparent 30%,#000 70%)}
+.bk-band-pin{position:relative}
+.bk-band-sticky{padding:clamp(72px,9vw,120px) 0}
+.bk-band-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,72px);align-items:center}
+.bk-band-copy{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.bk-band .eyebrow{color:#7fb8ff}
+.bk-band-title{font-size:clamp(32px,3.8vw,52px);line-height:1.04;letter-spacing:-.04em;color:#fff;text-wrap:balance}
+.bk-band-text{font-size:17px;line-height:1.6;color:var(--on-navy2);max-width:32em}
+.bk-band-steps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;border-left:1px solid var(--navy-line);align-self:stretch}
+.bk-band-steps li{position:relative}
+.bk-band-steps li::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:#fff;transform:scaleY(0);transform-origin:top;transition:transform .5s var(--ease)}
+.bk-band-steps li[data-on="true"]::before{transform:none}
+.bk-band-steps button{all:unset;box-sizing:border-box;display:flex;gap:16px;align-items:baseline;width:100%;padding:12px 0 12px 22px;cursor:pointer;color:var(--on-navy2);transition:color .4s}
+.bk-band-steps button:hover{color:#dfe5f3}
+.bk-band-steps button:focus-visible{outline:2px solid #7fb8ff;outline-offset:2px;border-radius:6px}
+.bk-band-steps li[data-on="true"] button{color:#fff}
+.bk-band-num{font-size:13px;opacity:.6;min-width:20px}
+.bk-band-label{display:flex;flex-direction:column}
+.bk-band-label b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.bk-band-label small{font-size:15px;line-height:1.5;color:var(--on-navy2);max-height:0;overflow:hidden;opacity:0;transition:max-height .5s var(--ease),opacity .4s,margin .4s}
+.bk-band-steps li[data-on="true"] small{max-height:80px;opacity:1;margin-top:4px}
+.bk-band-cta{margin-top:12px}
+.bk-band .btn-primary{background:#fff;color:var(--navy);box-shadow:none}
+.bk-band .btn-primary:hover{background:#e6edfb}
+.bk-band .btn-ghost{background:transparent;border-color:#2c3960;color:#fff}
+.bk-band-stage{position:relative;display:grid;place-items:center;min-height:560px}
+.bk-band-ring{position:absolute;width:min(560px,96%);aspect-ratio:1;border-radius:50%;border:1px solid var(--navy-line);box-shadow:0 0 0 60px rgba(255,255,255,.014),0 0 0 120px rgba(255,255,255,.01)}
+.bk-band-phone{position:relative;z-index:1}
+.bk-band-phone .iphone{--w:clamp(220px,21vw,290px);box-shadow:0 0 0 1px #2c313c,inset 0 0 0 1px #3a404c,0 50px 100px -30px rgba(0,0,0,.7)}
+.bk-band-phone .stack img{transform:translateX(calc(var(--o,0)*104%)) scale(calc(1 - min(1,max(var(--o,0),var(--o,0)*-1))*.06));transition:transform .8s var(--ease)}
+/* pinned on wide screens with motion allowed: one stretch of scroll per screen (same query as a-band.tsx) */
+@media (min-width:961px) and (prefers-reduced-motion:no-preference){
+  .bk-band-pin{height:calc(var(--n,4)*70vh + 30vh)}
+  .bk-band-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;padding:72px 0 32px}
+  .bk-band-sticky>.wrap{width:100%}
+  .bk-band-phone .iphone{--w:min(290px,calc((100vh - 160px)*.43))}
+  .bk-band-stage{min-height:0;height:min(680px,calc(100vh - 120px))}
+}
+@media (max-width:960px){
+  .bk-band-grid{grid-template-columns:minmax(0,1fr);gap:40px}
+  .bk-band-stage{min-height:0;padding:24px 0}
+  .bk-band-ring{width:min(420px,92%)}
+  .bk-band-phone .iphone{--w:min(250px,62vw)}
+  .bk-band-ribbon{height:50%;-webkit-mask-image:linear-gradient(transparent 20%,#000 70%);mask-image:linear-gradient(transparent 20%,#000 70%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .bk-stage-art .lid,.bk-stage-art .bk-stage-phone,.bk-stage-art .bk-chip{transform:none!important;opacity:1!important;transition:none!important}
+  .bk-band-phone .stack img,.bk-band-steps li::before,.bk-band-label small{transition:none!important}
+  .bk-stage-art{translate:none}
+}

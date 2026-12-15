@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kownt.ai redesign prototype</title>
+<meta name="claude:search" content="Prototype of the redesigned kownt.ai home page, AI bookkeeping software for UK small businesses, in a calm fintech style. Mostly white and soft grey with navy bands, a crisp product screenshot hero, a pinned scroll story of the product, and a working demo window where you approve bank lines, match a receipt and ask questions. Also security with an audit log demo, pricing and FAQ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a strict 1200px grid on white and soft grey, navy only for the product story and the close; product UI is the imagery. */
+:root{
+  --ink:#0b1533; --body:#3d4760; --muted:#667089; --line:#e4e7ee; --line2:#d5dae5;
+  --bg:#ffffff; --soft:#f6f7fa; --navy:#0a1330; --navy2:#111c40;
+  --accent:#0569d6; --accent-soft:#eaf2fd; --ok:#0f7a4c; --ok-soft:#e8f6ee; --warn:#9a5c00; --warn-soft:#fdf3e1;
+  --f-d:'Plus Jakarta Sans',system-ui,sans-serif; --f-b:'Manrope',system-ui,sans-serif;
+  --r:12px; --shadow:0 1px 2px rgba(11,21,51,.06),0 12px 32px -12px rgba(11,21,51,.18);
+  --shadow-lg:0 2px 4px rgba(11,21,51,.04),0 40px 80px -24px rgba(11,21,51,.28);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16.5px/1.65 var(--f-b);-webkit-font-smoothing:antialiased}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:var(--f-d);color:var(--ink);font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,66px);line-height:1.04;letter-spacing:-.035em}
+h2{font-size:clamp(30px,3.4vw,44px);line-height:1.1}
+h3{font-size:18px;line-height:1.3;letter-spacing:-.01em}
+a{color:var(--accent);text-decoration:none}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+.sec{padding:clamp(80px,10vw,128px) 0}
+.soft{background:var(--soft)}
+.eyebrow{font:600 13px/1 var(--f-d);color:var(--accent);letter-spacing:.02em;margin-bottom:16px;display:block}
+.lede{font-size:clamp(17px,1.5vw,19px);color:var(--muted);max-width:58ch;margin-top:18px}
+.sec-head{max-width:680px;margin-bottom:clamp(40px,5vw,64px)}
+.sec-head.center{margin-inline:auto;text-align:center}
+.sec-head.center .lede{margin-inline:auto}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:10px;font:600 15px var(--f-d);border:1px solid transparent;cursor:pointer;transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .15s;white-space:nowrap}
+.btn.pressed{transform:scale(.94)}
+.btn .ico{width:16px;height:16px;transition:transform .2s}
+.btn:hover .ico{transform:translateX(3px)}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 1px 2px rgba(11,21,51,.2)}
+.btn-primary:hover{background:#1b2750}
+.btn-secondary{background:#fff;color:var(--ink);border-color:var(--line2)}
+.btn-secondary:hover{border-color:#b9c0d0}
+.btn-link{height:auto;padding:0;color:var(--ink)}
+.btn-link:hover{color:var(--accent)}
+.btn-sm{height:34px;padding:0 13px;font-size:13.5px;border-radius:8px}
+.on-dark .btn-primary{background:#fff;color:var(--ink)}
+.on-dark .btn-primary:hover{background:#e9edf7}
+.on-dark .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.28)}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
+.hdr[data-scrolled="true"]{border-bottom-color:var(--line)}
+.hdr .wrap{display:flex;align-items:center;height:68px;gap:40px}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px var(--f-d);color:var(--ink);letter-spacing:-.03em}
+.brand .wm span{color:#0590e0}
+.nav{display:flex;gap:30px;font-size:15px;font-weight:500}
+.nav a{color:var(--body)}
+.nav a:hover{color:var(--ink)}
+.hdr-actions{margin-left:auto;display:flex;align-items:center;gap:20px}
+.hdr-actions .login{font-size:15px;font-weight:500;color:var(--body)}
+.menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--line2);border-radius:8px;width:40px;height:40px;cursor:pointer;color:var(--ink);align-items:center;justify-content:center}
+.mnav{display:none}
+
+/* Hero */
+.hero{position:relative;padding:clamp(64px,8vw,104px) 0 0;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0 0 auto 0;height:720px;z-index:-1;
+  background:radial-gradient(60% 55% at 50% 0%,rgba(5,105,214,.09),transparent 70%),
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 64px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/64px 100%;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 85%);mask-image:linear-gradient(180deg,rgba(0,0,0,.5),transparent 85%)}
+.hero-copy{text-align:center;max-width:860px;margin:0 auto}
+.badge{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 6px;border:1px solid var(--line2);border-radius:99px;background:#fff;font:500 13.5px var(--f-b);color:var(--body);margin-bottom:28px}
+.badge b{font:600 12px var(--f-d);color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:3px 9px}
+.hero h1 .dim{color:#8a93a8}
+.hero .lede{margin:22px auto 0;max-width:600px}
+.hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.hero-meta{display:flex;gap:8px 22px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--muted)}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px}
+.hero-meta .ico{width:16px;height:16px;color:var(--ok)}
+.stage{position:relative;max-width:1120px;margin:64px auto 0;padding:0 clamp(0px,2vw,24px);perspective:1800px;animation:rise 1.3s .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(70px)}}
+.frame{border-radius:14px;border:1px solid var(--line2);background:#fff;box-shadow:var(--shadow-lg);overflow:hidden;
+  transform:rotateX(calc((1 - var(--hp,1)) * 24deg)) scale(calc(.9 + var(--hp,1) * .1));transform-origin:50% 0;will-change:transform}
+.chrome{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-bottom:1px solid var(--line);background:#fafbfc}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#dfe3ea}
+.chrome .url{margin:0 auto;font:500 12px var(--f-b);color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 40px}
+.frame img{width:100%;height:auto;background:#0b1330}
+.toast{position:absolute;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font-size:13.5px;line-height:1.35;color:var(--body);z-index:2;
+  opacity:0;transform:translateY(10px);animation:toastIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+.toast strong{display:block;color:var(--ink);font:600 13.5px var(--f-d)}
+.toast .ti{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none}
+.toast .ti .ico{width:17px;height:17px}
+.t1{left:-8px;top:34%;animation-delay:.9s}.t1 .ti{background:var(--ok-soft);color:var(--ok)}
+.t2{right:-8px;top:12%;animation-delay:1.3s}.t2 .ti{background:var(--accent-soft);color:var(--accent)}
+.t3{right:6%;bottom:-22px;animation-delay:1.7s}.t3 .ti{background:var(--warn-soft);color:var(--warn)}
+@keyframes toastIn{to{opacity:1;transform:none}}
+.caption{text-align:center;font-size:13px;color:var(--muted);margin-top:40px}
+
+/* Facts strip */
+.facts{border-block:1px solid var(--line);margin-top:48px}
+.facts ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.facts li{display:flex;align-items:center;gap:12px;padding:26px 24px;font-size:14.5px;color:var(--body)}
+.facts li+li{border-left:1px solid var(--line)}
+.facts .ico{color:var(--ink);width:22px;height:22px}
+.facts b{display:block;font:600 14.5px var(--f-d);color:var(--ink)}
+
+/* Compare */
+.compare{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.cmp-row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.cmp-row:first-child{border-top:0}
+.cmp-row>div{padding:20px 28px;display:flex;gap:14px;align-items:flex-start}
+.cmp-row>div+div{border-left:1px solid var(--line)}
+.cmp-head>div{padding:16px 28px;font:600 13px var(--f-d);letter-spacing:.02em;color:var(--muted);background:var(--soft)}
+.cmp-head>div:last-child{color:var(--accent)}
+.cmp-row .before{color:var(--muted)}
+.cmp-row .after{color:var(--ink);font-weight:500}
+.mk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:1px}
+.mk .ico{width:13px;height:13px;stroke-width:2.4}
+.mk.no{background:#f0f1f5;color:#8a93a8}
+.mk.yes{background:var(--ok-soft);color:var(--ok)}
+
+/* Story (dark, pinned on desktop) */
+.story{background:var(--navy);color:#c5cce0}
+.story h2,.story h3{color:#fff}
+.story .eyebrow{color:#6fb3ff}
+.story-track{position:relative}
+.story-stick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center;padding:clamp(80px,10vw,120px) 0}
+.steps{list-style:none;margin:36px 0 0;padding:0 0 0 22px;position:relative}
+.steps::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.12);border-radius:2px}
+.steps::after{content:"";position:absolute;left:0;top:6px;width:2px;height:calc(100% - 12px);background:#6fb3ff;border-radius:2px;transform-origin:0 0;transform:scaleY(var(--sp,.25));transition:transform .3s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.st{padding:14px 0;cursor:pointer}
+.st .n{font:600 12px var(--f-d);color:#7c87a8;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.st h3{font-size:20px;margin-top:4px;color:#8a95b5;transition:color .3s}
+.st p{font-size:15.5px;line-height:1.6;max-width:44ch;display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease,opacity .45s;opacity:0}
+.st p>span{overflow:hidden}
+.st[aria-current="true"] h3{color:#fff}
+.st[aria-current="true"] .n{color:#6fb3ff}
+.st[aria-current="true"] p{grid-template-rows:1fr;opacity:1;margin-top:8px}
+.shots{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0b1330;box-shadow:0 40px 90px -30px rgba(0,0,0,.7);aspect-ratio:1040/700}
+.shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.015);transition:opacity .55s ease,transform .8s ease}
+.shots img[data-on="true"]{opacity:1;transform:none}
+.st-img{display:none}
+@media (min-width:961px) and (prefers-reduced-motion:no-preference){
+  .story-track{height:360vh}
+  .story-stick{position:sticky;top:0;height:100vh;padding:68px 0 0}
+}
+@media (max-width:960px),(prefers-reduced-motion:reduce){
+  .story-stick{grid-template-columns:1fr}
+  .shots{display:none}.steps::after{display:none}
+  .st h3{color:#fff}.st p{grid-template-rows:1fr;opacity:1;margin-top:8px}
+  .st-img{display:block;margin-top:16px;border-radius:10px;border:1px solid rgba(255,255,255,.12)}
+}
+
+/* Demo window */
+.app{border:1px solid var(--line2);border-radius:16px;background:#fff;box-shadow:var(--shadow-lg);overflow:hidden}
+.app-top{display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--line);background:#fafbfc;min-height:56px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;margin-right:auto}
+.tab{all:unset;cursor:pointer;font:600 14px var(--f-d);color:var(--muted);padding:17px 12px 15px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+.sample{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sample i{width:7px;height:7px;border-radius:50%;background:#e1a400}
+.panel{padding:28px;min-height:440px}
+.panel[hidden]{display:none}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.panel-head h3{font-size:17px}
+.panel-head p{font-size:14px;color:var(--muted);margin-top:2px}
+.prog{min-width:220px}
+.prog-l{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.prog-l b{color:var(--ink);font-weight:600}
+.bar{height:6px;border-radius:6px;background:#edf0f5;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tr{display:grid;grid-template-columns:76px minmax(0,1.4fr) 110px minmax(0,1.3fr) 150px;gap:16px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);font-size:14.5px;transition:background .35s}
+.tr:first-child{border-top:0}
+.th{background:var(--soft);font:600 12px var(--f-d);color:var(--muted);letter-spacing:.03em;padding-block:10px}
+.tr .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.tr .w{color:var(--ink);font-weight:600}
+.tr .a{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.tr .a.in{color:var(--ok)}
+.tr .act{text-align:right}
+.tr[data-done="true"]{background:#f6fbf8}
+.sel{width:100%;height:34px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;font:500 13.5px var(--f-b);color:var(--ink);background:#fff;cursor:pointer}
+.sel:disabled{background:transparent;border-color:transparent;padding-left:0;cursor:default;color:var(--ok);opacity:1;-webkit-appearance:none;appearance:none}
+.ai{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);margin-bottom:4px}
+.ai .ico{width:13px;height:13px}
+.done{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font:600 13.5px var(--f-d)}
+.done .ico{width:16px;height:16px;stroke-width:2.2}
+.undo{all:unset;cursor:pointer;font-size:13px;color:var(--muted);margin-left:10px;text-decoration:underline;text-underline-offset:2px}
+.foot-note{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13.5px;color:var(--muted)}
+.foot-note .ico{width:16px;height:16px;color:var(--accent)}
+.live{font-size:13.5px;color:var(--muted);min-height:1.5em;margin-top:10px}
+
+.rgrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+.receipt{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:18px;box-shadow:var(--shadow);position:relative;z-index:3;transition:box-shadow .2s,opacity .3s}
+.receipt[data-drag="true"]{cursor:grabbing;box-shadow:var(--shadow-lg);transition:none}
+.receipt[data-home="true"]{transition:transform .35s cubic-bezier(.2,.9,.3,1.1),box-shadow .2s}
+.receipt[data-attached="true"]{opacity:.45;pointer-events:none}
+.rc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.rc-top b{font:600 14px var(--f-d);color:var(--ink)}
+.pill{font:600 11.5px var(--f-d);padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.grip{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)}
+.rl{display:flex;flex-direction:column;gap:10px}
+.rrow{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:12px;font-size:14.5px;transition:border-color .2s,background .3s,box-shadow .2s}
+.rrow .w{color:var(--ink);font-weight:600}
+.rrow .d{color:var(--muted)}
+.rrow .a{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.rrow .m{grid-column:2/-1;display:none;align-items:center;gap:6px;color:var(--ok);font:600 13px var(--f-d)}
+.rrow .m .ico{width:15px;height:15px;stroke-width:2.2}
+.rrow[data-hover="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.rrow[data-matched="true"]{border-color:#b8e2cb;background:#f6fbf8}
+.rrow[data-matched="true"] .m{display:flex}
+.rrow.nope{animation:nope .35s}
+@keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.chat{display:flex;flex-direction:column;gap:14px;min-height:250px;padding:4px 0 20px}
+.msg{max-width:78%;font-size:15px;line-height:1.55;padding:12px 16px;border-radius:14px}
+.msg.q{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.a .src{display:block;font-size:12px;color:var(--muted);margin-top:8px}
+.typing::after{content:"";display:inline-block;width:7px;height:15px;margin-left:2px;vertical-align:-2px;background:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.empty{margin:auto;text-align:center;color:var(--muted);font-size:14.5px;max-width:34ch}
+.empty .ico{width:28px;height:28px;margin:0 auto 10px;color:var(--accent)}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
+.sg{all:unset;cursor:pointer;font:500 14px var(--f-b);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 14px;transition:border-color .2s,background .2s}
+.sg:hover{border-color:var(--accent);background:var(--accent-soft)}
+.sg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sg[aria-pressed="true"]{border-color:var(--ink)}
+
+/* How it works */
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;position:relative;list-style:none;margin:0;padding:0}
+.how::before{content:"";position:absolute;left:0;right:0;top:19px;height:1px;background:var(--line2)}
+.how::after{content:"";position:absolute;left:0;right:0;top:19px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.how[data-in]::after{transform:scaleX(1)}
+.how li{position:relative}
+.how .n{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line2);display:grid;place-items:center;font:600 14px var(--f-d);color:var(--ink);margin-bottom:22px;position:relative;z-index:1}
+.how .who{font:600 12px var(--f-d);letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.how .who.you{color:var(--ok)}
+.how h3{margin:6px 0 6px}
+.how p{font-size:15px;color:var(--muted)}
+
+/* Audience */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;color:inherit;transition:box-shadow .3s,border-color .3s,transform .3s}
+.card:hover{box-shadow:var(--shadow);border-color:var(--line2);transform:translateY(-2px)}
+.card .ph{aspect-ratio:16/10;overflow:hidden;background:var(--soft)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transform:translateY(var(--py,0px)) scale(1.12);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.card:hover .ph img{transform:translateY(var(--py,0px)) scale(1.17)}
+.card .cb{padding:24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .cb p{font-size:15px;color:var(--muted)}
+.card .more{margin-top:auto;padding-top:10px;display:inline-flex;align-items:center;gap:6px;font:600 14.5px var(--f-d);color:var(--ink)}
+.card .more .ico{width:16px;height:16px;transition:transform .2s}
+.card:hover .more .ico{transform:translateX(3px)}
+
+/* Security */
+.secg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(40px,6vw,88px);align-items:start}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:28px 32px;margin-top:40px}
+.feat .fi{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--ink);margin-bottom:14px;background:#fff}
+.feat h3{font-size:16px}
+.feat p{font-size:14.5px;color:var(--muted);margin-top:4px}
+.log{border:1px solid var(--line2);border-radius:16px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.log-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:#fafbfc}
+.log-top b{font:600 14.5px var(--f-d);color:var(--ink)}
+.log-top span{font-size:12.5px;color:var(--muted);display:block}
+.lr{display:grid;grid-template-columns:52px minmax(0,1fr) auto 22px;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid var(--line);font-size:14px;transition:background .4s}
+.lr:first-of-type{border-top:0}
+.lr .t{color:var(--muted);font-variant-numeric:tabular-nums}
+.lr .x{color:var(--ink);font-weight:500}
+.lr .x small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+.lr code{font:500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);background:var(--soft);padding:3px 7px;border-radius:6px}
+.lr[data-bad="true"]{background:#fffaf0}
+.lr[data-bad="true"] code{background:var(--warn-soft);color:var(--warn)}
+.lr[data-first="true"] .x{color:var(--warn)}
+.log-foot{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);background:#fafbfc}
+.log-foot p{font-size:13.5px;color:var(--muted)}
+
+/* Pricing */
+.price{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:stretch}
+.plan{border:1px solid var(--line2);border-radius:18px;background:#fff;padding:clamp(28px,3.5vw,40px);display:flex;flex-direction:column}
+.plan.main{box-shadow:var(--shadow)}
+.plan .nm{font:600 15px var(--f-d);color:var(--ink)}
+.amt{display:flex;align-items:baseline;gap:8px;margin:14px 0 4px}
+.amt b{font:600 52px/1 var(--f-d);color:var(--ink);letter-spacing:-.03em}
+.amt span{color:var(--muted);font-size:15px}
+.plan .sub{font-size:14px;color:var(--muted)}
+.inc{list-style:none;padding:0;margin:26px 0 30px;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-size:14.5px;color:var(--ink)}
+.inc li{display:flex;gap:10px;align-items:flex-start}
+.inc .ico{width:17px;height:17px;color:var(--ok);margin-top:3px;stroke-width:2.2}
+.plan .btn{margin-top:auto;align-self:flex-start}
+.plan .small{font-size:13.5px;color:var(--muted);margin-top:12px}
+.plan.alt{background:var(--soft);border-color:var(--line)}
+.plan.alt p{font-size:15px;color:var(--muted);margin-top:10px}
+.plan.alt .inc{grid-template-columns:1fr}
+
+/* FAQ */
+.faqg{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(32px,6vw,96px)}
+.fq{border-bottom:1px solid var(--line)}
+.fq:first-child{border-top:1px solid var(--line)}
+.fq button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:22px 2px;font:600 17px var(--f-d);color:var(--ink);letter-spacing:-.01em}
+.fq button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fq .pm{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .3s}
+.fq[data-open="true"] .pm{transform:rotate(45deg)}
+.fq .body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
+.fq[data-open="true"] .body{grid-template-rows:1fr}
+.fq .body>div{overflow:hidden}
+.fq .body p{padding:0 40px 22px 2px;color:var(--muted);font-size:15.5px}
+
+/* Close */
+.close{background:var(--navy);color:#c5cce0;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.close::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 80% at 50% 0%,rgba(5,144,224,.28),transparent 70%)}
+.close .wrap{position:relative}
+.close h2{color:#fff;max-width:18ch;margin:0 auto}
+.close .lede{margin:18px auto 0;color:#a9b3cf}
+.close .hero-ctas{margin-top:36px}
+
+/* Footer */
+footer{background:var(--navy);color:#8d97b5;font-size:14px;border-top:1px solid rgba(255,255,255,.08)}
+.fgrid{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:40px;padding:64px 0 48px}
+.fgrid .brand{color:#fff}
+.fgrid p{margin-top:14px;max-width:34ch;line-height:1.6}
+.fgrid h4{color:#fff;font-size:14px;font-weight:600;margin-bottom:14px;letter-spacing:0}
+.fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.fgrid a{color:#8d97b5}.fgrid a:hover{color:#fff}
+.fbot{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:24px 0 36px;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
+
+/* Reveal: always visible at rest; a short rise when scrolled into view */
+.js .rv{transform:translateY(14px);opacity:.001;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s ease}
+.js .rv[data-in]{transform:none;opacity:1}
+.rv[data-d="1"]{transition-delay:.08s}.rv[data-d="2"]{transition-delay:.16s}.rv[data-d="3"]{transition-delay:.24s}
+
+
+/* ===== Motion layer ===== */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.aurora{position:absolute;inset:0 0 auto 0;height:820px;z-index:-2;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;width:48vw;height:48vw;max-width:760px;max-height:760px;border-radius:50%;filter:blur(90px);opacity:.45;animation:drift 22s ease-in-out infinite alternate;will-change:transform}
+.aurora i:nth-child(1){background:#9cc9ff;left:4%;top:-22%}
+.aurora i:nth-child(2){background:#a6efff;right:2%;top:-16%;animation-duration:27s;animation-delay:-7s}
+.aurora i:nth-child(3){background:#cfc6ff;left:36%;top:6%;opacity:.32;animation-duration:31s;animation-delay:-13s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(7vw,5vh) scale(1.14)}100%{transform:translate(-5vw,9vh) scale(.94)}}
+.close .aurora{height:100%}
+.close .aurora i{opacity:.3}
+.close .aurora i:nth-child(1){background:#0569d6}.close .aurora i:nth-child(2){background:#00aee8}.close .aurora i:nth-child(3){background:#4b3bd1}
+
+/* Words rise in behind a mask */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .14em;margin:0 -.03em -.14em}
+.js-split .w>span{display:inline-block;transform:translateY(112%);transition:transform 1.05s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0) * 42ms)}
+.js-split.in .w>span{transform:none}
+
+/* Hero widgets */
+.ti{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.ti .ico{width:16px;height:16px}
+.ti.ok{background:var(--ok-soft);color:var(--ok)}.ti.in{background:var(--accent-soft);color:var(--accent)}.ti.warn{background:var(--warn-soft);color:var(--warn)}
+.ring-card{position:absolute;left:-16px;top:34%;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);z-index:3;animation:pop .9s 1.2s cubic-bezier(.16,1,.3,1) both}
+.ring-card svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ring-card circle{fill:none;stroke-width:5}
+.ring-card .trk{stroke:#edf0f5}
+.ring-card .val{stroke:var(--ok);stroke-linecap:round;stroke-dasharray:113.1;stroke-dashoffset:113.1;transition:stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1)}
+.ring-card strong{display:block;font:600 19px/1.1 var(--f-d);color:var(--ink);font-variant-numeric:tabular-nums}
+.ring-card span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.feed{position:absolute;right:-22px;top:7%;width:296px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);z-index:3;padding:12px;animation:pop .9s 1.5s cubic-bezier(.16,1,.3,1) both}
+.feed-h{display:flex;align-items:center;gap:8px;font:600 12px var(--f-d);color:var(--muted);letter-spacing:.03em;padding:2px 4px 10px}
+.feed-h i{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:ping 1.8s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%,100%{box-shadow:0 0 0 7px rgba(34,197,94,0)}}
+.feed ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;height:178px;overflow:hidden}
+.fe{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:12.5px;line-height:1.3;color:var(--muted);animation:feedIn .7s cubic-bezier(.16,1,.3,1)}
+.fe strong{display:block;color:var(--ink);font:600 13px var(--f-d)}
+.fe em{margin-left:auto;font-style:normal;font-size:11px;color:#98a0b3;white-space:nowrap}
+@keyframes feedIn{from{opacity:0;transform:translateY(-18px) scale(.96)}}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.95)}}
+
+/* Activity ticker */
+.ticker{margin-top:60px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ticker-track{display:flex;gap:12px;width:max-content;animation:marq 55s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.tk{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:14px;color:var(--muted);white-space:nowrap}
+.tk b{color:var(--ink);font:600 14px var(--f-d)}
+.tk i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+@keyframes marq{to{transform:translateX(calc(-50% - 6px))}}
+
+/* Compare plays as you scroll */
+.cmp-row .tx{position:relative}
+.cmp-row .tx::after{content:"";position:absolute;left:0;right:0;top:56%;height:1.5px;background:#a3abbd;transform:scaleX(0);transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.cmp-row[data-in] .tx::after{transform:scaleX(1)}
+.js .cmp-row:not(.cmp-head) .after{opacity:.15;transform:translateX(-10px);transition:opacity .6s .4s,transform .7s .4s cubic-bezier(.16,1,.3,1),background .8s .4s}
+.cmp-row[data-in] .after{opacity:1!important;transform:none!important;background:linear-gradient(90deg,rgba(15,122,76,.05),transparent 70%)}
+.js .cmp-row .mk.yes{transform:scale(.2);transition:transform .55s .55s cubic-bezier(.3,1.7,.5,1)}
+.cmp-row[data-in] .mk.yes{transform:none}
+
+/* Story: slow zoom on the active screen */
+.shots img[data-on="true"]{animation:kb 9s ease-out both}
+@keyframes kb{from{transform:scale(1.07)}to{transform:scale(1)}}
+
+/* Demo autoplay cursor */
+.app{position:relative}
+.cursor{position:absolute;left:0;top:0;z-index:20;width:22px;height:22px;pointer-events:none;opacity:0;transition:transform .8s cubic-bezier(.65,0,.35,1),opacity .3s;filter:drop-shadow(0 3px 5px rgba(11,21,51,.3))}
+.cursor svg{width:22px;height:22px}
+.cursor[data-on="true"]{opacity:1}
+.cursor::before{content:"";position:absolute;left:-8px;top:-8px;width:18px;height:18px;border-radius:50%;background:rgba(5,105,214,.4);transform:scale(0);opacity:0}
+.cursor.click::before{animation:clk .5s ease-out}
+@keyframes clk{from{transform:scale(.2);opacity:1}to{transform:scale(2.4);opacity:0}}
+.replay{all:unset;cursor:pointer;font:600 13px var(--f-d);color:var(--accent);display:none;align-items:center;gap:6px}
+.replay[data-show="true"]{display:inline-flex}
+.replay:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.autoplay-note{font-size:12.5px;color:var(--muted);display:none}
+.app[data-auto="true"] .autoplay-note{display:inline}
+
+/* How it works: steps light up in turn */
+.how .n{transition:background .4s,color .4s,border-color .4s,box-shadow .4s;transition-delay:calc(var(--i,0) * .32s + .25s)}
+.how[data-in] .n{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 0 0 6px rgba(5,105,214,.08)}
+
+/* Audit verification sweep */
+.vs{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);color:transparent;transition:background .3s,border-color .3s,color .3s}
+.vs .ico{width:12px;height:12px;stroke-width:2.8}
+.lr[data-state="checking"] .vs{border-color:var(--accent);border-top-color:transparent;animation:spin .7s linear infinite}
+.lr[data-state="checking"] code{background:linear-gradient(90deg,var(--soft),#dce9fb,var(--soft));background-size:200% 100%;animation:shim .9s linear infinite}
+.lr[data-state="ok"] .vs{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.lr[data-state="bad"] .vs{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shim{to{background-position:-200% 0}}
+
+/* Main plan: slow moving border */
+.plan.main{border:1.5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--a),#0569d6,#00aee8 12%,var(--line2) 26%,var(--line2) 74%,#00aee8 88%,#0569d6) border-box;animation:spinA 8s linear infinite}
+@keyframes spinA{to{--a:360deg}}
+
+/* Pointer glow on cards */
+.spot{position:relative}
+.spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(5,105,214,.08),transparent 62%);opacity:0;transition:opacity .35s}
+.spot:hover::after{opacity:1}
+
+@media (max-width:1024px){
+  .tr{grid-template-columns:64px minmax(0,1fr) 96px;row-gap:10px}
+  .tr .c{grid-column:2/3}.tr .act{grid-column:3/4}
+  .th .c,.th .act{display:none}
+}
+@media (max-width:960px){
+  .nav,.hdr-actions{display:none}
+  .menu-btn{display:inline-flex}
+  .mnav[data-open="true"]{display:flex;flex-direction:column;gap:4px;padding:8px 20px 20px;border-top:1px solid var(--line);background:#fff}
+  .mnav a{padding:12px 0;color:var(--ink);font-weight:500;border-bottom:1px solid var(--line)}
+  .mnav .btn{margin-top:12px;color:#fff}
+  .facts ul{grid-template-columns:1fr 1fr}
+  .facts li:nth-child(3){border-left:0}
+  .facts li:nth-child(n+3){border-top:1px solid var(--line)}
+  .rgrid,.secg,.price,.faqg{grid-template-columns:1fr}
+  .cards3{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr 1fr;row-gap:40px}
+  .how::before,.how::after{display:none}
+  .toast,.ring-card,.feed{display:none}
+  .fgrid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .facts ul,.how,.feat,.inc{grid-template-columns:1fr}
+  .facts li{border-left:0!important;border-top:1px solid var(--line)}
+  .facts li:first-child{border-top:0}
+  .cmp-row{grid-template-columns:1fr}
+  .cmp-row>div+div{border-left:0;border-top:1px dashed var(--line)}
+  .cmp-head{display:none}
+  .panel{padding:20px}
+  .tr{grid-template-columns:1fr auto;gap:6px 12px}
+  .tr .d{grid-column:1/-1;font-size:12.5px}
+  .tr .c,.tr .act{grid-column:1/-1;text-align:left}
+  .th{display:none}
+  .tabs{overflow-x:auto}
+  .tab{padding-inline:8px;font-size:13.5px}
+  .sample{display:none}
+  .rrow{grid-template-columns:1fr auto}.rrow .d{display:none}.rrow .m{grid-column:1/-1}
+  .fgrid{grid-template-columns:1fr}
+  .msg{max-width:92%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .frame{transform:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="kg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00aee8"/><stop offset=".35" stop-color="#0590e0"/><stop offset="1" stop-color="#0451a5"/></linearGradient></defs>
+  <symbol id="logo" viewBox="0 0 64 64"><path fill="url(#kg)" d="M16.4 0H47.6A14.5 14.5 0 0 1 62.2 14.5V40.7A14.5 14.5 0 0 1 47.6 55.2H20L8.2 62.9Q6 64.3 6.7 61.9L9.5 53A14.5 14.5 0 0 1 1.85 40.7V14.5A14.5 14.5 0 0 1 16.4 0Z"/><rect x="13.6" y="10.3" width="11.3" height="34.6" rx="3.6" fill="#fff"/><path d="M40.2 11.8H49.6L37.4 27.6L49.6 43.4H40.2L28 27.6Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.6c0 4.6-3.2 8.3-7.5 9.4-4.3-1.1-7.5-4.8-7.5-9.4V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.8c2 .7 3.3 2.4 3.8 5.2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5L12 4l9 5.5"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5"/><path d="M3.5 20.5h17"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5h-2.5z"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6v.1M15 6v.1M9 12v.1M15 12v.1M9 18v.1M15 18v.1" stroke-width="2.6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-gbp" viewBox="0 0 24 24"><path d="M16.5 6.5A4 4 0 0 0 9 8.5V19M6.5 13h7M6.5 19h11"/></symbol>
+</svg>
+
+<header class="hdr" id="hdr" data-scrolled="false">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="kownt.ai home"><svg width="30" height="30" aria-hidden="true"><use href="#logo"/></svg><span class="wm">kownt<span>.ai</span></span></a>
+    <nav class="nav" aria-label="Main"><a href="#product">Product</a><a href="#who">Who it’s for</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+    <div class="hdr-actions"><a class="login" href="#top">Log in</a><a class="btn btn-primary btn-sm" href="#start">Start free trial</a></div>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Mobile" data-open="false"><a href="#product">Product</a><a href="#who">Who it’s for</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="btn btn-primary" href="#start">Start free trial</a></nav>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="badge rv"><b>New</b>AI bookkeeping for UK businesses</span>
+      <h1 class="rv" data-d="1">Cut hours of accounting work <span class="dim">down to minutes.</span></h1>
+      <p class="lede rv" data-d="2">kownt.ai sorts your bank lines, matches your receipts and keeps your VAT figures ready. Nothing goes into your books until you approve it.</p>
+      <div class="hero-ctas rv" data-d="3">
+        <a class="btn btn-primary" href="#start">Start free trial <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-secondary" href="#try">Try the demo</a>
+      </div>
+      <div class="hero-meta rv" data-d="3">
+        <span><svg class="ico"><use href="#i-check"/></svg>30-day free trial</span>
+        <span><svg class="ico"><use href="#i-check"/></svg>No card needed</span>
+        <span><svg class="ico"><use href="#i-check"/></svg>£19 + VAT a month</span>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="frame">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span class="url">app.kownt.ai</span></div>
+        <img src="img/web-dashboard-1040.webp" width="1040" height="700" alt="kownt.ai dashboard for a sample joinery business: bank balance, money in this month, revenue and profit, with 24 bank lines waiting for review">
+      </div>
+      <div class="ring-card" aria-hidden="true"><svg viewBox="0 0 46 46"><circle class="trk" cx="23" cy="23" r="18"/><circle class="val" id="ringVal" cx="23" cy="23" r="18"/></svg><span><strong id="ringN">0%</strong>in the books<br>690 of 714 lines</span></div>
+      <div class="feed" aria-hidden="true"><div class="feed-h"><i></i>LIVE ACTIVITY</div><ul id="feed"></ul></div>
+    </div>
+    <p class="caption">Real kownt.ai screens with a sample business. Figures are not live data.</p>
+  </div>
+  <div class="ticker" aria-label="Examples of what kownt.ai does"><div class="ticker-track" id="ticker"></div></div>
+  <div class="facts">
+    <div class="wrap">
+      <ul>
+        <li class="rv"><svg class="ico"><use href="#i-users"/></svg><span><b>Made by UK accountants</b>Tax Care Accountants</span></li>
+        <li class="rv" data-d="1"><svg class="ico"><use href="#i-bank"/></svg><span><b>Read-only bank access</b>Through Open Banking</span></li>
+        <li class="rv" data-d="2"><svg class="ico"><use href="#i-lock"/></svg><span><b>Encrypted</b>In transit and at rest</span></li>
+        <li class="rv" data-d="3"><svg class="ico"><use href="#i-shield"/></svg><span><b>UK GDPR</b>Your data stays yours</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="sec" id="why">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Why kownt.ai</span><h2>Less admin. More certainty.</h2><p class="lede">The work that eats your evenings, handled, with you still in charge of every figure.</p></div>
+    <div class="compare rv" role="table" aria-label="Bookkeeping without and with kownt.ai">
+      <div class="cmp-row cmp-head" role="row"><div role="columnheader">Without kownt.ai</div><div role="columnheader">With kownt.ai</div></div>
+      <div class="cmp-row" role="row"><div class="before" role="cell"><span class="mk no"><svg class="ico"><use href="#i-minus"/></svg></span>Categorising bank transactions by hand</div><div class="after" role="cell"><span class="mk yes"><svg class="ico"><use href="#i-check"/></svg></span>Bank lines sorted for you. You just approve.</div></div>
+      <div class="cmp-row" role="row"><div class="before" role="cell"><span class="mk no"><svg class="ico"><use href="#i-minus"/></svg></span>Chasing missing receipts</div><div class="after" role="cell"><span class="mk yes"><svg class="ico"><use href="#i-check"/></svg></span>Snap a receipt and it is matched to the payment</div></div>
+      <div class="cmp-row" role="row"><div class="before" role="cell"><span class="mk no"><svg class="ico"><use href="#i-minus"/></svg></span>Hunting duplicate expenses</div><div class="after" role="cell"><span class="mk yes"><svg class="ico"><use href="#i-check"/></svg></span>Possible duplicates flagged before they count</div></div>
+      <div class="cmp-row" role="row"><div class="before" role="cell"><span class="mk no"><svg class="ico"><use href="#i-minus"/></svg></span>Fixing bookkeeping mistakes</div><div class="after" role="cell"><span class="mk yes"><svg class="ico"><use href="#i-check"/></svg></span>Balances checked against your bank</div></div>
+      <div class="cmp-row" role="row"><div class="before" role="cell"><span class="mk no"><svg class="ico"><use href="#i-minus"/></svg></span>Guessing how the business is doing</div><div class="after" role="cell"><span class="mk yes"><svg class="ico"><use href="#i-check"/></svg></span>Profit, cash and VAT at a glance</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY (dark, pinned) -->
+<section class="story on-dark" id="product" aria-labelledby="story-h">
+  <div class="story-track" id="track">
+    <div class="wrap story-stick">
+      <div>
+        <span class="eyebrow">The product</span>
+        <h2 id="story-h">One place for the books, the questions and the VAT.</h2>
+        <ol class="steps" id="steps">
+          <li class="st" aria-current="true"><span class="n">01</span><h3>Bank lines, sorted for you</h3><p><span>A suggested category for every line, possible duplicates spotted, and a question when it is not sure.</span></p><img class="st-img" src="img/web-transactions-1040.webp" width="1040" height="700" alt="Transactions screen with suggested categories (sample data)" loading="lazy"></li>
+          <li class="st"><span class="n">02</span><h3>Ask in plain English</h3><p><span>“What is my profit so far this year?” Answers come from your own records, with the figures shown.</span></p><img class="st-img" src="img/web-ai-760.webp" width="760" height="500" alt="AI accountant answering a question (sample data)" loading="lazy"></li>
+          <li class="st"><span class="n">03</span><h3>Reports, always up to date</h3><p><span>Profit and loss, balance sheet, cash flow and unpaid invoices whenever you look.</span></p><img class="st-img" src="img/web-reports-640.webp" width="640" height="420" alt="Reports screen (sample data)" loading="lazy"></li>
+          <li class="st"><span class="n">04</span><h3>VAT figures from your books</h3><p><span>Nine-box figures prepared and checked from your records. Submission to HMRC is a separate step you approve.</span></p><img class="st-img" src="img/web-vat-640.webp" width="640" height="420" alt="VAT screen (sample data)" loading="lazy"></li>
+        </ol>
+      </div>
+      <div class="shots" id="shots">
+        <img src="img/web-transactions-1040.webp" data-on="true" width="1040" height="700" alt="Transactions screen (sample data)">
+        <img src="img/web-ai-760.webp" width="760" height="500" alt="AI accountant screen (sample data)" loading="lazy">
+        <img src="img/web-reports-640.webp" width="640" height="420" alt="Reports screen (sample data)" loading="lazy">
+        <img src="img/web-vat-640.webp" width="640" height="420" alt="VAT screen (sample data)" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="sec soft" id="try">
+  <div class="wrap">
+    <div class="sec-head center rv"><span class="eyebrow">Try it</span><h2>See how it works, hands on.</h2><p class="lede">A working sample of kownt.ai. It suggests; you decide.</p></div>
+    <div class="app rv" data-auto="false">
+      <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 22 22"><path d="M4 2.5l14 7.2-6.3 1.7-2.9 6.1z" fill="#0b1533" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <div class="app-top">
+        <div class="tabs" role="tablist" aria-label="Demo">
+          <button class="tab" role="tab" id="tab-a" aria-controls="p-a" aria-selected="true" tabindex="0" type="button">Review bank lines</button>
+          <button class="tab" role="tab" id="tab-b" aria-controls="p-b" aria-selected="false" tabindex="-1" type="button">Match a receipt</button>
+          <button class="tab" role="tab" id="tab-c" aria-controls="p-c" aria-selected="false" tabindex="-1" type="button">Ask kownt.ai</button>
+        </div>
+        <span class="autoplay-note">Playing a demo · click anywhere to take over</span><button class="replay" id="replay" type="button">Replay demo</button><span class="sample"><i></i>Sample data</span>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-a" aria-labelledby="tab-a">
+        <div class="panel-head">
+          <div><h3>For review</h3><p>Check each suggestion, change it if needed, then approve.</p></div>
+          <div class="prog"><div class="prog-l"><span><b id="qSorted">176</b> of 180 in the books</span><span id="qLeft">4 to review</span></div><div class="bar"><span id="qBar"></span></div></div>
+        </div>
+        <div class="tbl" id="qTable" role="table" aria-label="Bank lines for review">
+          <div class="tr th" role="row"><span role="columnheader">Date</span><span role="columnheader">Description</span><span class="a" role="columnheader">Amount</span><span class="c" role="columnheader">Category</span><span class="act" role="columnheader"><span class="sr">Action</span></span></div>
+        </div>
+        <p class="foot-note"><svg class="ico"><use href="#i-spark"/></svg>AI suggestions do not count until you approve them.</p>
+        <p class="live" id="qLive" role="status"></p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-b" aria-labelledby="tab-b" hidden>
+        <div class="panel-head"><div><h3>Unmatched receipt</h3><p>Drag the receipt onto the payment it belongs to, or let kownt.ai find it.</p></div><button class="btn btn-secondary btn-sm" id="rReset" type="button">Reset</button></div>
+        <div class="rgrid">
+          <div>
+            <div class="receipt" id="receipt" tabindex="0" role="button" aria-describedby="rHelp">
+              <div class="rc-top"><b>Brightline Stationers</b><span class="pill">Read by AI</span></div>
+              <dl class="kv"><dt>Date</dt><dd>12 Nov 2026</dd><dt>VAT</dt><dd>£8.17</dd><dt>Total</dt><dd>£48.99</dd></dl>
+              <div class="grip" id="rHelp"><svg class="ico"><use href="#i-grip"/></svg>Drag onto a payment, or press Enter</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="rFind" type="button" style="margin-top:14px;width:100%">Find the match for me</button>
+          </div>
+          <div class="rl" id="rList" aria-label="Payments from your bank"></div>
+        </div>
+        <p class="live" id="rLive" role="status"></p>
+      </div>
+
+      <div class="panel" role="tabpanel" id="p-c" aria-labelledby="tab-c" hidden>
+        <div class="chat" id="chat" aria-live="polite"><div class="empty" id="chatEmpty"><svg class="ico"><use href="#i-chat"/></svg>Pick a question below. These answers are examples from a sample business, not a live AI.</div></div>
+        <div class="sugg" id="sugg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">How it works</span><h2>Set up in minutes. In control from day one.</h2></div>
+    <ol class="how" id="howList">
+      <li class="rv"><span class="n">1</span><span class="who you">You</span><h3>Connect your bank</h3><p>Read-only Open Banking, or import a statement.</p></li>
+      <li class="rv" data-d="1"><span class="n">2</span><span class="who">kownt.ai</span><h3>Suggests categories</h3><p>Every line sorted, receipts matched, duplicates flagged.</p></li>
+      <li class="rv" data-d="2"><span class="n">3</span><span class="who you">You</span><h3>Approve</h3><p>Check the suggestions. Only what you approve goes in the books.</p></li>
+      <li class="rv" data-d="3"><span class="n">4</span><span class="who">kownt.ai</span><h3>Keeps it checked</h3><p>Balances reconciled, reports and VAT figures ready.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- WHO -->
+<section class="sec soft" id="who">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Who it’s for</span><h2>Built for the people who run the business.</h2></div>
+    <div class="cards3">
+      <a class="card rv" href="#start"><div class="ph"><img src="img/who-business.webp" width="800" height="500" alt="A café owner working on a laptop behind the counter" loading="lazy"></div><div class="cb"><h3>Sole traders and small businesses</h3><p>Spend less time on admin and more on the work that pays.</p><span class="more">kownt.ai for small businesses <svg class="ico"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="card rv" data-d="1" href="#start"><div class="ph"><img src="img/who-landlord.webp" width="800" height="500" alt="A landlord handing a set of keys to a new tenant" loading="lazy"></div><div class="cb"><h3>Landlords</h3><p>Property income and expenses organised, ready for your tax return.</p><span class="more">kownt.ai for landlords <svg class="ico"><use href="#i-arrow"/></svg></span></div></a>
+      <a class="card rv" data-d="2" href="#start"><div class="ph"><img src="img/who-accountant.webp" width="800" height="500" alt="An accountant going through documents with a client" loading="lazy"></div><div class="cb"><h3>Accountants and bookkeepers</h3><p>Review client books in one place, with a 25% partner discount.</p><span class="more">kownt.ai for accountants <svg class="ico"><use href="#i-arrow"/></svg></span></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section class="sec" id="security">
+  <div class="wrap secg">
+    <div>
+      <div class="rv"><span class="eyebrow">Trust and security</span><h2>Your financial data, protected properly.</h2><p class="lede">Built by accountants who handle client money every day.</p></div>
+      <div class="feat">
+        <div class="rv"><span class="fi"><svg class="ico"><use href="#i-lock"/></svg></span><h3>Encrypted</h3><p>In transit and at rest. Bank and email keys are encrypted again on top.</p></div>
+        <div class="rv" data-d="1"><span class="fi"><svg class="ico"><use href="#i-bank"/></svg></span><h3>Read-only bank access</h3><p>Open Banking can see transactions, never move money.</p></div>
+        <div class="rv"><span class="fi"><svg class="ico"><use href="#i-users"/></svg></span><h3>Permissions and two-step sign-in</h3><p>Each person gets only the access they need.</p></div>
+        <div class="rv" data-d="1"><span class="fi"><svg class="ico"><use href="#i-spark"/></svg></span><h3>AI that does not learn from you</h3><p>Your data is not used to train AI models.</p></div>
+      </div>
+    </div>
+    <div class="log rv" data-d="1">
+      <div class="log-top"><div><b>Audit trail</b><span>Riverside Joinery · sample</span></div><span class="pill ok" id="logPill">Chain verified</span></div>
+      <div id="logRows"></div>
+      <div class="log-foot"><p id="logMsg" role="status">Every change is linked to the one before it.</p><span style="display:flex;gap:8px"><button class="btn btn-secondary btn-sm" id="tamper" type="button">Try editing entry 2</button><button class="btn btn-secondary btn-sm" id="restore" type="button" hidden>Reset</button></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="sec soft" id="pricing">
+  <div class="wrap">
+    <div class="sec-head center rv"><span class="eyebrow">Pricing</span><h2>One simple price. Every feature.</h2></div>
+    <div class="price">
+      <div class="plan main rv">
+        <span class="nm">kownt.ai for business</span>
+        <div class="amt"><b>£19</b><span>+ VAT a month, per business</span></div>
+        <p class="sub">£22.80 a month including VAT</p>
+        <ul class="inc">
+          <li><svg class="ico"><use href="#i-check"/></svg>Bank feeds and AI bookkeeping</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>Invoices, quotes and reminders</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>Receipts read by AI</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>VAT figures prepared and checked</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>Reports and management pack</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>Your accountant alongside you, free</li>
+        </ul>
+        <a class="btn btn-primary" href="#start">Start 30-day free trial <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <p class="small">No card needed. Cancel any time.</p>
+      </div>
+      <div class="plan alt rv" data-d="1">
+        <span class="nm">For accountants and bookkeepers</span>
+        <div class="amt"><b>Free</b><span>firm account</span></div>
+        <p>Bring your clients and manage their books in one place. When the firm pays, each client is £14.25 + VAT a month, a 25% partner discount.</p>
+        <ul class="inc">
+          <li><svg class="ico"><use href="#i-check"/></svg>Every client in one view</li>
+          <li><svg class="ico"><use href="#i-check"/></svg>You or the client can pay</li>
+        </ul>
+        <a class="btn btn-secondary" href="#start">Talk to us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec" id="faq">
+  <div class="wrap faqg">
+    <div class="rv"><span class="eyebrow">FAQ</span><h2>Questions, answered.</h2><p class="lede">Something else? Our team of accountants is happy to help.</p></div>
+    <div class="rv" id="faqList"></div>
+  </div>
+</section>
+
+<!-- CLOSE -->
+<section class="sec close on-dark" id="start">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <h2 class="rv">Spend less time on your books.</h2>
+    <p class="lede rv" data-d="1">Start your 30-day free trial today. No card needed.</p>
+    <div class="hero-ctas rv" data-d="2"><a class="btn btn-primary" href="#top">Start free trial <svg class="ico"><use href="#i-arrow"/></svg></a><a class="btn btn-secondary" href="#top">Book a demo</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="brand" href="#top"><svg width="28" height="28" aria-hidden="true"><use href="#logo"/></svg><span class="wm">kownt<span>.ai</span></span></a><p>AI bookkeeping for UK small businesses, landlords and their accountants.</p></div>
+      <div><h4>Product</h4><ul><li><a href="#product">Product tour</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#security">Security</a></li></ul></div>
+      <div><h4>Solutions</h4><ul><li><a href="#who">Sole traders</a></li><li><a href="#who">Landlords</a></li><li><a href="#who">Accountants</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#top">About us</a></li><li><a href="#top">Support</a></li><li><a href="#top">Privacy</a></li><li><a href="#top">Terms</a></li></ul></div>
+    </div>
+    <div class="fbot"><span>© 2026 Tax Care Certified Accountants Limited · Company number 11409294</span><span>Design prototype · sample data only</span></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="logic.js"></script>
+<script>
+(function(){
+'use strict';
+var L=window.KowntLogic;
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+var motion=!reduce && 'IntersectionObserver' in window;
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var clamp=function(n,a,b){return Math.min(b,Math.max(a,n))};
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+var svg=function(id,cls){return '<svg class="ico'+(cls?' '+cls:'')+'"><use href="#'+id+'"/></svg>'};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function onView(node,fn,th){if(!('IntersectionObserver' in window)){fn();return}var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();fn()}},{threshold:th||.3});o.observe(node)}
+if(motion)document.documentElement.classList.add('js');
+
+/* ---------- Smooth scrolling ---------- */
+var lenis=null;
+if(motion && window.Lenis){try{lenis=new window.Lenis({duration:1.2,smoothWheel:true});var raf=function(t){lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}catch(e){lenis=null}}
+function scrollToY(y){y=Math.max(0,y);if(lenis)lenis.scrollTo(y);else scrollTo({top:y,behavior:reduce?'auto':'smooth'})}
+$$('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var id=a.getAttribute('href').slice(1),t=id&&document.getElementById(id);if(!t)return;e.preventDefault();scrollToY(id==='top'?0:t.getBoundingClientRect().top+scrollY-68)})});
+
+/* ---------- Headlines rise in word by word ---------- */
+function splitWords(node,c){Array.prototype.slice.call(node.childNodes).forEach(function(n){
+  if(n.nodeType===3){var f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(function(p){if(!p)return;if(/^\s+$/.test(p)){f.appendChild(document.createTextNode(p));return}var w=el('span','w'),i=el('span',null,p);i.style.setProperty('--i',c.n++);w.appendChild(i);f.appendChild(w)});n.parentNode.replaceChild(f,n)}
+  else if(n.nodeType===1)splitWords(n,c)})}
+if(motion){$$('h1, h2').forEach(function(h){h.setAttribute('aria-label',h.textContent.replace(/\s+/g,' ').trim());splitWords(h,{n:0});h.classList.add('js-split')})}
+
+/* ---------- Reveals ---------- */
+$$('#howList li').forEach(function(li,i){li.style.setProperty('--i',i)});
+$$('.cmp-row .before').forEach(function(b){var t=b.lastChild;if(t&&t.nodeType===3){var s=el('span','tx',t.textContent);b.replaceChild(s,t)}});
+if(motion){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.setAttribute('data-in','');e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15,rootMargin:'0px 0px -50px 0px'});
+  $$('.rv, #howList, h2.js-split').forEach(function(x){io.observe(x)});
+  var rowIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.setAttribute('data-in','');rowIO.unobserve(e.target)}})},{threshold:1,rootMargin:'0px 0px -18% 0px'});
+  $$('.cmp-row:not(.cmp-head)').forEach(function(r){rowIO.observe(r)});
+  setTimeout(function(){var h=$('h1');if(h)h.classList.add('in')},120);
+} else { $$('#howList, .cmp-row').forEach(function(x){x.setAttribute('data-in','')}) }
+
+/* ---------- Pointer glow on cards ---------- */
+if(fine && !reduce){$$('.card,.plan,.log').forEach(function(c){c.classList.add('spot');c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})})}
+
+/* ---------- Mobile menu ---------- */
+var mb=$('#menuBtn'),mn=$('#mnav');
+mb.addEventListener('click',function(){var o=mn.getAttribute('data-open')!=='true';mn.setAttribute('data-open',String(o));mb.setAttribute('aria-expanded',String(o))});
+$$('a',mn).forEach(function(a){a.addEventListener('click',function(){mn.setAttribute('data-open','false');mb.setAttribute('aria-expanded','false')})});
+
+/* ---------- Hero: ring, live feed, ticker ---------- */
+function countTo(node,to,dur,suffix){if(!motion){node.textContent=to+suffix;return}var t0=performance.now();(function f(now){var t=clamp((now-t0)/dur,0,1);node.textContent=L.countAt(to,t)+suffix;if(t<1)requestAnimationFrame(f)})(t0)}
+setTimeout(function(){$('#ringVal').style.strokeDashoffset=(113.1*(1-.96)).toFixed(1);countTo($('#ringN'),96,1700,'%')},motion?1400:0);
+var FEED=[['ok','i-check','Receipt matched','Screwfix · £84.20'],['in','i-gbp','Invoice paid','Harbour Café · £1,620.00'],['warn','i-alert','Possible duplicate','Cloudhost · £129.00'],['ok','i-spark','Categorised','Adobe → Software'],['in','i-bank','Bank feed synced','18 new transactions'],['ok','i-check','VAT figures ready','Nov to Jan'],['in','i-receipt','Receipt read','Brightline · £48.99']];
+var feed=$('#feed'),fi=0;
+function addFeed(){var f=FEED[fi%FEED.length];fi++;var li=el('li','fe');li.innerHTML='<span class="ti '+f[0]+'">'+svg(f[1])+'</span><span><strong></strong><span class="dt"></span></span><em>now</em>';
+  li.querySelector('strong').textContent=f[2];li.querySelector('.dt').textContent=f[3];feed.insertBefore(li,feed.firstChild);
+  $$('.fe em',feed).forEach(function(e,i){if(i>0)e.textContent=(i*3)+' min ago'});while(feed.children.length>4)feed.removeChild(feed.lastChild)}
+addFeed();addFeed();addFeed();
+if(motion)setInterval(function(){if(!document.hidden)addFeed()},3000);
+var TICK=[['Receipt matched','Screwfix £84.20'],['Invoice paid','INV-0031 £2,400.00'],['VAT summary ready','Nov to Jan'],['Possible duplicate','Cloudhost £129.00'],['Rent received','Flat 2 £950.00'],['Reminder sent','INV-0028, 7 days late'],['Bank feed synced','18 new transactions'],['Categorised','Adobe → Software']];
+var tr=$('#ticker');[0,1].forEach(function(copy){TICK.forEach(function(t){var x=el('span','tk');if(copy)x.setAttribute('aria-hidden','true');x.innerHTML='<i></i><b></b><span></span>';x.querySelector('b').textContent=t[0];x.querySelector('span').textContent=t[1];tr.appendChild(x)})});
+
+/* ---------- Scroll-linked: header, hero tilt, story, photos ---------- */
+var hdr=$('#hdr'),stage=$('#stage'),frame=$('.frame'),track=$('#track'),stepsEl=$('#steps');
+var steps=$$('#steps .st'),shots=$$('#shots img'),phs=$$('.card .ph img'),cur=0,tick=false;
+function pinned(){return innerWidth>960 && !reduce}
+function setStep(i){if(i===cur)return;cur=i;steps.forEach(function(s,k){if(k===i)s.setAttribute('aria-current','true');else s.removeAttribute('aria-current')});shots.forEach(function(s,k){s.setAttribute('data-on',String(k===i))})}
+steps.forEach(function(s,k){s.addEventListener('click',function(){if(pinned()){var r=track.getBoundingClientRect(),tot=r.height-innerHeight;scrollToY(scrollY+r.top+tot*(k+.5)/steps.length)}else setStep(k)})});
+function update(){tick=false;var y=scrollY,vh=innerHeight;
+  hdr.setAttribute('data-scrolled',String(y>4));
+  if(motion){var r=stage.getBoundingClientRect();frame.style.setProperty('--hp',clamp(1-(r.top-vh*.12)/(vh*.55),0,1).toFixed(3));
+    phs.forEach(function(img){var b=img.parentElement.getBoundingClientRect();if(b.bottom<0||b.top>vh)return;img.style.setProperty('--py',(((b.top+b.height/2)-vh/2)/vh*-30).toFixed(1)+'px')})}
+  if(pinned()){var t=track.getBoundingClientRect(),tot=t.height-vh,p=clamp(-t.top/tot,0,.999);setStep(Math.floor(p*steps.length));stepsEl.style.setProperty('--sp',clamp(p+.06,.06,1).toFixed(3))}
+  else stepsEl.style.setProperty('--sp',((cur+1)/steps.length).toFixed(3))}
+addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(update)}},{passive:true});
+addEventListener('resize',update);update();
+
+/* ---------- Demo tabs ---------- */
+var tabs=$$('[role=tab]');
+function selectTab(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;$('#'+x.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus()}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){selectTab(t)});
+  t.addEventListener('keydown',function(e){var k=e.key,n=null;if(k==='ArrowRight')n=tabs[(i+1)%tabs.length];if(k==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];if(k==='Home')n=tabs[0];if(k==='End')n=tabs[tabs.length-1];if(n){e.preventDefault();selectTab(n,true)}})});
+
+/* ---------- Demo A: review bank lines ---------- */
+var LINES=[
+ {id:'a',date:'12 Nov',who:'Brightline Stationers',amount:-48.99,options:['Office supplies','Printing and stationery','Software']},
+ {id:'b',date:'12 Nov',who:'BT Business',amount:-42,options:['Phone and internet','Utilities','Software']},
+ {id:'c',date:'11 Nov',who:'Harbour Café Ltd',amount:1620,options:['Sales · INV-0028 paid','Other income']},
+ {id:'d',date:'10 Nov',who:'Adobe Systems',amount:-19.99,options:['Software','Subscriptions','Office supplies']}];
+var money=function(n){return (n>0?'+':'')+L.formatMoney(n).replace('-£','−£')};
+var q,qt=$('#qTable'),qLive=$('#qLive');
+function resetA(){q=L.createQueue(LINES,{base:176,total:180});qLive.textContent='';renderQ()}
+function renderQ(focusId){
+  var p=L.queueProgress(q);$('#qSorted').textContent=p.sorted;$('#qLeft').textContent=p.remaining?p.remaining+' to review':'All done';
+  $('#qBar').style.transform='scaleX('+(p.sorted/p.total)+')';
+  $$('.tr:not(.th)',qt).forEach(function(r){r.remove()});
+  q.lines.forEach(function(l){
+    var src=LINES.filter(function(x){return x.id===l.id})[0];
+    var row=el('div','tr');row.setAttribute('role','row');row.setAttribute('data-done',String(l.approved));
+    var d=el('span','d',src.date),w=el('span','w',l.who),a=el('span','a'+(l.amount>0?' in':''),money(l.amount));
+    var c=el('span','c'),s=el('select','sel');s.setAttribute('aria-label','Category for '+l.who);
+    l.options.forEach(function(o,i){var op=el('option',null,o);op.value=i;if(i===l.pick)op.selected=true;s.appendChild(op)});
+    s.disabled=l.approved;s.addEventListener('change',function(){q=L.choose(q,l.id,+s.value);qLive.textContent='Category changed to '+L.category(q,l.id)+'.'});
+    if(!l.approved){var ai=el('span','ai');ai.innerHTML=svg('i-spark')+'Suggested';c.appendChild(ai)}
+    c.appendChild(s);
+    var act=el('span','act');
+    if(l.approved){var dn=el('span','done');dn.innerHTML=svg('i-check')+'Approved';act.appendChild(dn);var u=el('button','undo','Undo');u.type='button';u.setAttribute('aria-label','Undo approval for '+l.who);
+      u.addEventListener('click',function(){q=L.undo(q,l.id);renderQ(l.id);qLive.textContent='Approval undone for '+l.who+'.'});act.appendChild(u)}
+    else{var b=el('button','btn btn-secondary btn-sm','Approve');b.type='button';b.setAttribute('aria-label','Approve '+l.who);
+      b.addEventListener('click',function(){q=L.approve(q,l.id);renderQ(l.id);var r=L.queueProgress(q).remaining;qLive.textContent=r?l.who+' approved. '+r+' left to review.':'All four approved and in the books.'});act.appendChild(b)}
+    [d,w,a,c,act].forEach(function(x){x.setAttribute('role','cell');row.appendChild(x)});qt.appendChild(row);
+    if(focusId===l.id && !autoRun){var f=$('button',act);if(f)f.focus({preventScroll:true})}
+  });
+}
+
+/* ---------- Demo B: match a receipt ---------- */
+var RL=[{id:'x',date:'13 Nov',who:'Costa Coffee',amount:-6.85},{id:'y',date:'12 Nov',who:'Brightline Stationers',amount:-48.99},{id:'z',date:'10 Nov',who:'Screwfix',amount:-84.2}];
+var rList=$('#rList'),rec=$('#receipt'),rLive=$('#rLive'),matched=null,drag=null;
+function renderR(){rList.innerHTML='';RL.forEach(function(l){var r=el('div','rrow');r.setAttribute('data-id',l.id);r.setAttribute('data-matched',String(matched===l.id));
+  r.appendChild(el('span','d',l.date));r.appendChild(el('span','w',l.who));r.appendChild(el('span','a',money(l.amount)));
+  var m=el('span','m');m.innerHTML=svg('i-receipt')+'Receipt attached · matched on £48.99';r.appendChild(m);rList.appendChild(r)})}
+function attach(){matched=L.findMatch({amount:48.99},RL);renderR();rec.setAttribute('data-attached','true');rec.style.transition='';rec.style.transform='';rLive.textContent='Matched to the Brightline Stationers payment of £48.99.'}
+function resetB(){matched=null;renderR();rec.removeAttribute('data-attached');rec.style.transition='';rec.style.transform='';rLive.textContent=''}
+$('#rFind').addEventListener('click',attach);
+$('#rReset').addEventListener('click',resetB);
+rec.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();attach()}});
+function rowAt(x,y){var hit=null;$$('.rrow',rList).forEach(function(r){var b=r.getBoundingClientRect(),on=x>b.left&&x<b.right&&y>b.top&&y<b.bottom;r.setAttribute('data-hover',String(on));if(on)hit=r.getAttribute('data-id')});return hit}
+rec.addEventListener('pointerdown',function(e){if(rec.getAttribute('data-attached')||autoRun)return;try{rec.setPointerCapture(e.pointerId)}catch(_){}drag={x:e.clientX,y:e.clientY};rec.setAttribute('data-drag','true');rec.removeAttribute('data-home')});
+rec.addEventListener('pointermove',function(e){if(!drag)return;rec.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px)';rowAt(e.clientX,e.clientY)});
+function drop(e){if(!drag)return;var id=rowAt(e.clientX,e.clientY);drag=null;rec.removeAttribute('data-drag');$$('.rrow',rList).forEach(function(r){r.removeAttribute('data-hover')});
+  if(id){var line=RL.filter(function(l){return l.id===id})[0];if(L.matchReceipt({amount:48.99},line)){attach();return}
+    rLive.textContent='£48.99 does not match '+line.who+' ('+L.formatMoney(line.amount).replace('-£','£')+'). Try another payment.';var r=$('[data-id="'+id+'"]',rList);r.classList.remove('nope');void r.offsetWidth;r.classList.add('nope')}
+  rec.setAttribute('data-home','true');rec.style.transform=''}
+rec.addEventListener('pointerup',drop);rec.addEventListener('pointercancel',drop);
+
+/* ---------- Demo C: ask ---------- */
+var ASK=[{q:'How much VAT do I owe this quarter?',a:'£4,812.60 for the quarter ending 31 January, due by 7 March. That is £6,240.00 charged on sales, less £1,427.40 you can reclaim on purchases.',s:'From your bank lines and invoices, Nov to Jan'},
+ {q:'Who hasn’t paid me yet?',a:'Three invoices, £3,960.00 in total. Northgate Joinery is 12 days late on INV-0031. Shall I draft a reminder?',s:'From your sales invoices'},
+ {q:'Why did my expenses go up this month?',a:'Most of the rise is two new software subscriptions: Cloudhost at £129.00 and Adobe at £54.98. Everything else is in line with last month.',s:'Compared with October'}];
+var chat=$('#chat'),sugg=$('#sugg'),timer=0,emptyHTML=chat.innerHTML;
+ASK.forEach(function(x){var b=el('button','sg',x.q);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){$$('.sg',sugg).forEach(function(o){o.setAttribute('aria-pressed',String(o===b))});ask(x)});sugg.appendChild(b)});
+function ask(x){clearInterval(timer);chat.innerHTML='';chat.appendChild(el('div','msg q',x.q));
+  var a=el('div','msg a'),body=el('span');a.appendChild(body);chat.appendChild(a);
+  var done=function(){body.textContent=x.a;body.classList.remove('typing');a.appendChild(el('span','src',x.s))};
+  if(reduce){done();return}
+  body.classList.add('typing');body.textContent='';
+  setTimeout(function(){var i=0;timer=setInterval(function(){i+=3;body.textContent=x.a.slice(0,i);if(i>=x.a.length){clearInterval(timer);done()}},18)},600)}
+function resetC(){clearInterval(timer);chat.innerHTML=emptyHTML;$$('.sg',sugg).forEach(function(o){o.setAttribute('aria-pressed','false')})}
+
+/* ---------- Demo autoplay: a cursor shows each job once, then hands over ---------- */
+var app=$('.app'),cursor=$('#cursor'),replay=$('#replay'),autoRun=false,aborted=false;
+resetA();resetB();
+function cursorTo(x,y){cursor.style.transform='translate('+x.toFixed(0)+'px,'+y.toFixed(0)+'px)';return sleep(850)}
+function moveTo(t,fx,fy){var a=app.getBoundingClientRect(),b=t.getBoundingClientRect();return cursorTo(b.left-a.left+b.width*(fx==null?.5:fx),b.top-a.top+b.height*(fy==null?.5:fy))}
+function press(t){cursor.classList.remove('click');void cursor.offsetWidth;cursor.classList.add('click');t.classList.add('pressed');return sleep(170).then(function(){t.classList.remove('pressed');if(!aborted)t.click();return sleep(500)})}
+function guard(){if(aborted)throw new Error('stop')}
+function play(){
+  if(autoRun||!motion)return;autoRun=true;aborted=false;app.setAttribute('data-auto','true');replay.setAttribute('data-show','false');
+  resetA();resetB();resetC();selectTab(tabs[0]);
+  cursor.style.transition='none';cursor.style.transform='translate('+(app.clientWidth*.6)+'px,'+(app.clientHeight*.85)+'px)';void cursor.offsetWidth;cursor.style.transition='';cursor.setAttribute('data-on','true');
+  var run=sleep(500).then(guard)
+    .then(function(){return moveTo($('#qTable .act .btn'))}).then(guard).then(function(){return press($('#qTable .act .btn'))}).then(guard)
+    .then(function(){return moveTo($('#qTable .act .btn'))}).then(guard).then(function(){return press($('#qTable .act .btn'))}).then(guard)
+    .then(function(){return sleep(500)}).then(guard)
+    .then(function(){return moveTo(tabs[1])}).then(guard).then(function(){return press(tabs[1])}).then(guard)
+    .then(function(){return moveTo(rec,.5,.4)}).then(guard)
+    .then(function(){var row=$('#rList [data-id="y"]'),a=app.getBoundingClientRect(),rb=row.getBoundingClientRect(),cb=rec.getBoundingClientRect();
+      var tx=rb.left+rb.width*.32,ty=rb.top+rb.height/2;
+      rec.style.transition='transform .9s cubic-bezier(.65,0,.35,1),box-shadow .2s';rec.setAttribute('data-drag','true');
+      rec.style.transform='translate('+(tx-(cb.left+cb.width/2)).toFixed(0)+'px,'+(ty-(cb.top+cb.height*.4)).toFixed(0)+'px)';
+      cursorTo(tx-a.left,ty-a.top);setTimeout(function(){row.setAttribute('data-hover','true')},550);return sleep(1000)}).then(guard)
+    .then(function(){rec.removeAttribute('data-drag');attach();return sleep(1100)}).then(guard)
+    .then(function(){return moveTo(tabs[2])}).then(guard).then(function(){return press(tabs[2])}).then(guard)
+    .then(function(){return moveTo($('.sg'))}).then(guard).then(function(){return press($('.sg'))}).then(guard)
+    .then(function(){return sleep(3800)});
+  run.catch(function(){}).then(function(){
+    cursor.setAttribute('data-on','false');autoRun=false;app.setAttribute('data-auto','false');replay.setAttribute('data-show','true');
+    if(aborted && !rec.getAttribute('data-attached')){rec.removeAttribute('data-drag');rec.style.transition='';rec.style.transform='';$$('.rrow',rList).forEach(function(r){r.removeAttribute('data-hover')})}});
+}
+function takeOver(e){if(autoRun && e.isTrusted && e.target!==replay){aborted=true;cursor.setAttribute('data-on','false')}}
+app.addEventListener('pointerdown',takeOver,true);app.addEventListener('keydown',takeOver,true);
+replay.addEventListener('click',function(){play()});
+if(motion)onView(app,play,.5);else replay.setAttribute('data-show','false');
+
+/* ---------- Audit trail: verifies itself on view ---------- */
+var ENT=[['09:12','Invoice INV-0031 approved','Jordan B.'],['09:40','Bank line categorised as Software','kownt.ai, approved by Jordan B.'],['10:05','VAT figures prepared for Nov to Jan','kownt.ai'],['10:21','Receipt matched to Screwfix payment','Jordan B.']];
+var texts=ENT.map(function(e){return e[1]}),chain=L.buildChain(texts),sweeping=false;
+function rowsFor(animate){var bad=L.verifyChain(chain),rows=$('#logRows');rows.innerHTML='';
+  chain.forEach(function(c,i){var r=el('div','lr');var broken=bad!==-1&&i>=bad;
+    r.setAttribute('data-state',animate?'idle':(broken?'bad':'ok'));r.setAttribute('data-bad',String(!animate&&broken));r.setAttribute('data-first',String(!animate&&i===bad));
+    r.appendChild(el('span','t',ENT[i][0]));var x=el('span','x',c.text);x.appendChild(el('small',null,(!animate&&i===bad)?'Edited after it was recorded':(!animate&&broken?'Follows an edited entry':ENT[i][2])));r.appendChild(x);
+    r.appendChild(el('code',null,c.hash));var v=el('span','vs');v.innerHTML=svg(broken?'i-alert':'i-check');r.appendChild(v);rows.appendChild(r)});
+  if(!animate)setStatus(bad)}
+function setStatus(bad){var pill=$('#logPill');
+  if(bad===-1){pill.className='pill ok';pill.textContent='Chain verified';$('#logMsg').textContent='Every change is linked to the one before it.'}
+  else{pill.className='pill warn';pill.textContent='Edit detected';$('#logMsg').textContent='Entry '+(bad+1)+' no longer matches its fingerprint, so it and everything after it is flagged.'}}
+function sweep(){if(!motion){rowsFor(false);return Promise.resolve()}
+  sweeping=true;var bad=L.verifyChain(chain),rows=$$('#logRows .lr'),pill=$('#logPill');pill.className='pill';pill.textContent='Verifying…';
+  var p=Promise.resolve();rows.forEach(function(r,i){p=p.then(function(){r.setAttribute('data-state','checking');return sleep(480)}).then(function(){var broken=bad!==-1&&i>=bad;
+    r.setAttribute('data-state',broken?'bad':'ok');r.setAttribute('data-bad',String(broken));r.setAttribute('data-first',String(i===bad));
+    if(broken)$('small',r).textContent=i===bad?'Edited after it was recorded':'Follows an edited entry'})});
+  return p.then(function(){setStatus(bad);sweeping=false})}
+function scramble(){if(!motion)return Promise.resolve();var codes=$$('#logRows code').slice(1),hex='0123456789abcdef',n=0;
+  return new Promise(function(res){var t=setInterval(function(){codes.forEach(function(c){var s='';for(var k=0;k<8;k++)s+=hex[Math.floor(Math.random()*16)];c.textContent=s});if(++n>12){clearInterval(t);res()}},45)})}
+rowsFor(motion);
+if(motion)onView($('.log'),sweep,.5);
+$('#tamper').addEventListener('click',function(){if(sweeping)return;$('#tamper').hidden=true;$('#restore').hidden=false;
+  scramble().then(function(){chain=L.tamper(L.buildChain(texts),1,'Bank line categorised as Drawings');rowsFor(motion);return sweep()}).then(function(){$('#restore').focus({preventScroll:true})})});
+$('#restore').addEventListener('click',function(){if(sweeping)return;chain=L.buildChain(texts);rowsFor(motion);$('#restore').hidden=true;$('#tamper').hidden=false;sweep().then(function(){$('#tamper').focus({preventScroll:true})})});
+
+/* ---------- FAQ ---------- */
+var FAQ=[['Are AI suggestions final?','No. Every suggestion waits for your approval. Nothing counts as an accounting entry until you approve it.'],
+['Does kownt.ai file my VAT return?','kownt.ai prepares and checks your VAT figures from your books. Submission to HMRC is a separate step that you approve.'],
+['How is my data protected?','Data is encrypted in transit and at rest, bank access is read-only through Open Banking, and every change is recorded in a tamper-evident audit trail.'],
+['Can my accountant use it with me?','Yes. Invite your accountant free of charge. Accountants get a free firm account and a 25% partner discount for clients they pay for.'],
+['Can I cancel?','Yes, any time from Billing. You keep access to the end of the month you have paid for.'],
+['What happens after the free trial?','Your data is kept. To keep making changes, subscribe for £19 + VAT a month per business. We remind you a week and a day before the trial ends.']];
+var fl=$('#faqList');
+FAQ.forEach(function(f,i){var d=el('div','fq');d.setAttribute('data-open','false');
+  var h=el('h3');var b=el('button');b.type='button';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','fa'+i);b.appendChild(el('span',null,f[0]));b.insertAdjacentHTML('beforeend',svg('i-plus','pm'));h.appendChild(b);
+  var body=el('div','body');body.id='fa'+i;var inner=el('div');inner.appendChild(el('p',null,f[1]));body.appendChild(inner);d.appendChild(h);d.appendChild(body);
+  b.addEventListener('click',function(){var o=d.getAttribute('data-open')!=='true';d.setAttribute('data-open',String(o));b.setAttribute('aria-expanded',String(o))});fl.appendChild(d)});
+})();
+</script>
+</body>
+</html>
