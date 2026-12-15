@@ -9,7 +9,7 @@ import { useEffect } from 'react';
  *  - .deco / .shape: background drawings animate only while on screen (adds "run").
  *  - data-count: a real figure counts up once when seen; the final text is in the HTML already.
  *  - data-glow: a soft light follows the mouse on cards (desktop mouse only).
- *  - data-drift: hero art moves slightly slower than the page (desktop only).
+ *  - data-drift: hero art moves slightly slower than the page (phones too since 15 Dec 2026).
  *  - data-readline: a thin reading line under the header for long pages (fills with [data-read]).
  * Reduced motion: everything is shown at once and nothing moves.
  * The home page has its own script (components/v2/home-motion.ts); both only add classes, so they agree.
@@ -93,12 +93,11 @@ export function PageMotion(): null {
     const drift = Array.from(document.querySelectorAll<HTMLElement>('[data-drift]'));
     const line = document.querySelector<HTMLElement>('[data-readline]');
     const read = document.querySelector<HTMLElement>('[data-read]');
-    const wide = window.matchMedia('(min-width: 961px)');
     let raf = 0;
     const update = (): void => {
       raf = 0;
       const y = window.scrollY;
-      if (wide.matches) for (const d of drift) d.style.setProperty('--sy', `${Math.min(y, 900) * 0.06}px`);
+      for (const d of drift) d.style.setProperty('--sy', `${Math.min(y, 900) * 0.06}px`);
       if (line && read) {
         const r = read.getBoundingClientRect();
         const total = r.height - window.innerHeight * 0.6;

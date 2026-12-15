@@ -168,7 +168,7 @@ function update(){
     var e2=L.clamp(1-r2.top/vh,0,1);appPhone.style.setProperty('--pe',L.easeOutCubic(L.clamp((e2-.1)/.8,0,1)).toFixed(3));
     appPhone.style.setProperty('--pt',(Math.sin(g*Math.PI)*-7).toFixed(2));
   }
-  if(!reduced&&innerWidth>900){pars.forEach(function(el){var b=el.getBoundingClientRect(),c=(b.top+b.height/2-vh/2);el.style.transform='translate3d(0,'+(c*+el.getAttribute('data-par')).toFixed(1)+'px,0)'})}
+  if(!reduced){pars.forEach(function(el){var b=el.getBoundingClientRect(),c=(b.top+b.height/2-vh/2);el.style.transform='translate3d(0,'+(c*+el.getAttribute('data-par')).toFixed(1)+'px,0)'})}
   else pars.forEach(function(el){el.style.transform=''});
   scrollPricing(vh);
   scrollMtd(vh);
@@ -377,7 +377,7 @@ function scrollFilm(vh){
   if(filmSec.classList.contains('theatre'))d=Math.max(d,L.clamp(1-(c-.25)*1.6,0,1));
   filmSec.style.setProperty('--fd',(d*d*(3-2*d)).toFixed(3));
   filmSec.dataset.hdrDark=String(d>.6);
-  if(reduced||innerWidth<=860){filmSec.style.setProperty('--fs','1');return}
+  if(reduced){filmSec.style.setProperty('--fs','1');return}
   var p=L.clamp((vh-r.top)/(vh*.62),0,1);
   filmSec.style.setProperty('--fs',L.easeOutCubic(p).toFixed(3));
 }
@@ -419,7 +419,7 @@ if(reduced)shPlay();else onceInView(share,shPlay,.5);
 /* scroll depth for the accountant photo */
 var shArt=share.closest('.fart');
 function scrollShare(vh){
-  if(reduced||innerWidth<=900){shArt.style.removeProperty('--sc');shArt.style.removeProperty('--sd');return}
+  if(reduced){shArt.style.removeProperty('--sc');shArt.style.removeProperty('--sd');return}
   var r=shArt.getBoundingClientRect(),c=Math.max(-1,Math.min(1,(r.top+r.height/2-vh/2)/vh));
   shArt.style.setProperty('--sc',c.toFixed(3));shArt.style.setProperty('--sd',Math.max(0,c).toFixed(3));
 }

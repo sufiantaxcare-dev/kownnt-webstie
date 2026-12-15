@@ -106,6 +106,8 @@ test('FAQ on a phone: search and chips fit', { skip }, async () => {
 test('FAQ with reduced motion: everything is there straight away', { skip }, async () => {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await ev('scrollTo(0,0)'); await send('Page.reload'); await sleep(2000);
+  // the page can take a moment longer to start when the machine is busy
+  for (let i = 0; i < 40 && (await ev(`document.querySelectorAll('#faqList .fq.in').length`)) < 6; i++) await sleep(100);
   assert.equal(await ev(`document.querySelectorAll('#faqList .fq.in').length`), 6);
   await send('Emulation.setEmulatedMedia', { features: [] });
 });

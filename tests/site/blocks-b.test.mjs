@@ -89,11 +89,11 @@ test('ReceiptSnap: runs snap → read → match when seen, buttons and replay wo
   assert.deepEqual(errors, [], 'no script errors');
 });
 
-test('Phones: stories become a simple stacked list and nothing is too wide', { skip }, async () => {
+test('Phones: stories pin like desktop (stacked list kept for reduced motion), nothing is too wide', { skip }, async () => {
   await go(GAL, 390, 844, true);
-  assert.equal(await ev(`getComputedStyle(${story(0)}.querySelector('.bk-pin')).display`), 'none');
-  assert.ok(await ev(`!!${story(0)}.querySelector('.bk-mobile').offsetParent`), 'stacked list shown');
-  assert.equal(await ev(`${story(0)}.querySelectorAll('.bk-mobile figure').length`), await ev(`${story(0)}.querySelectorAll('.bk-steps > li').length`));
+  assert.notEqual(await ev(`getComputedStyle(${story(0)}.querySelector('.bk-pin')).display`), 'none', 'pinned story shown');
+  assert.equal(await ev(`getComputedStyle(${story(0)}.querySelector('.bk-mobile')).display`), 'none', 'stacked list hidden');
+  assert.equal(await ev(`${story(0)}.querySelectorAll('.bk-mobile figure').length`), await ev(`${story(0)}.querySelectorAll('.bk-steps > li').length`), 'stacked list still built for reduced motion');
   assert.equal(await ev(`document.documentElement.scrollWidth <= innerWidth + 1`), true, `scrollWidth ${await ev('document.documentElement.scrollWidth')}`);
 });
 

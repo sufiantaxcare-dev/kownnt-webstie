@@ -345,7 +345,22 @@ button,input{font:inherit;color:inherit}
 .vt{position:absolute;left:83.4%;width:1.9%;aspect-ratio:1;border-radius:50%;background:rgba(47,191,113,.18);color:#2fbf71;display:grid;place-items:center;box-shadow:0 0 0 1px rgba(47,191,113,.35);opacity:clamp(0,calc((var(--sp,0) - var(--t))*25 + 1),1);scale:calc(.6 + .4*clamp(0,calc((var(--sp,0) - var(--t))*25 + 1),1))}
 .vt .ico{width:62%;height:62%;stroke-width:3}
 .tov[data-a="0"] .vt{opacity:0}
-@media (max-width:900px),(prefers-reduced-motion:reduce){
+/* Phones (15 Dec): the tour pins like desktop. The current tab on top, the laptop under it, screens and
+   story layers changing as you scroll. */
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){
+  .tour-pin{height:300vh}
+  .tour-sticky{height:100vh;height:100svh;justify-content:center;gap:22px;padding:76px 0 24px}
+  .tabs3{grid-template-columns:minmax(0,1fr);gap:0}
+  .tabs3 li{grid-area:1/1;opacity:0;pointer-events:none;transition:opacity .35s}
+  .tabs3 li[data-on="true"]{opacity:1;pointer-events:auto}
+  .tabs3 h3{font-size:20px}
+  .tabs3 p{font-size:15px}
+  .tour .laptop{width:100%}
+  .tour .lbase{margin:0 -3%}
+  .tour .tov{font-size:clamp(7.5px,2.3cqw,12px)}
+  .tour-mobile{display:none}
+}
+@media (prefers-reduced-motion:reduce){
   .tour-pin{display:none}
   .tour-mobile{display:flex;flex-direction:column;gap:56px;padding:48px 0 0}
   .tour-mobile figure{margin:0;display:flex;flex-direction:column;gap:16px}
@@ -937,7 +952,8 @@ button,input{font:inherit;color:inherit}
 .p-coin1{transform:translate3d(0,calc(var(--pq,0)*-150px),0) rotate(calc(var(--pq,0)*-120deg))}
 .p-coin2{transform:translate3d(0,calc(var(--pq,0)*-240px),0) rotate(calc(var(--pq,0)*200deg))}
 .g-price{transform:translate3d(calc(var(--pq,0)*60px),calc(var(--pq,0)*-90px),0)}
-@media (max-width:860px){.plan{--sx:0;translate:0 calc((1 - var(--pp,1))*48px);rotate:none}}
+/* phones: the same turn-in as desktop, without the sideways slide (the cards are full width) */
+@media (max-width:860px){.plan{translate:0 calc((1 - var(--pp,1))*48px)}}
 @media (prefers-reduced-motion:reduce){.plan{translate:none;rotate:none;scale:none}.p-coin1,.p-coin2,.g-price{transform:none}}
 
 /* faq */
@@ -1168,9 +1184,7 @@ button,input{font:inherit;color:inherit}
 .film-yt{align-self:flex-end;font-size:14px;font-weight:500;color:var(--fg2);text-decoration:none}
 .film-yt:hover{color:var(--fg)}
 @media (max-width:860px){
-  .film-stage{scale:none}
   .film-frame{border-radius:18px}
-  .film-poster img{scale:none}
   .film-copy{right:18px;bottom:calc(16px + 60px + 14px)}
   .film-title{letter-spacing:.22em}
   .film-play .lbl{font-size:16px}

@@ -62,7 +62,28 @@
 .bk-mobile figcaption{display:grid;grid-template-columns:34px 1fr;column-gap:12px;row-gap:6px}
 .bk-mobile figcaption h3{font-size:19px;letter-spacing:-.01em;line-height:1.3}
 .bk-mobile figcaption p{grid-column:2;font-size:15px;line-height:1.5;color:var(--slate)}
-@media (max-width:900px),(prefers-reduced-motion:reduce){
+/* Phones (15 Dec): pinned like desktop. The screen on top, only the current step under it. */
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){
+  .bk-pin{height:calc(100vh + var(--n,3)*75vh)}
+  .bk-sticky{height:100vh;height:100svh;padding:76px 0 24px}
+  .bk-grid,.bk-story[data-frame="phone"] .bk-grid{grid-template-columns:minmax(0,1fr);gap:22px;align-content:center}
+  .bk-frame{order:1}
+  .bk-steps{order:2;display:grid;gap:0}
+  .bk-steps li{grid-area:1/1;opacity:0;pointer-events:none;transition:opacity .35s}
+  .bk-steps li[data-on="true"]{opacity:1;pointer-events:auto}
+  .bk-steps button{opacity:1;padding:0 0 4px}
+  .bk-track{margin-bottom:12px}
+  .bk-st{font-size:19px}
+  .bk-frame .laptop{width:100%;margin:0}
+  .bk-frame .lbase{margin:0 -3%}
+  .bk-phone{--w:min(230px,calc((100svh - 330px)*.46))}
+  .bk-win{width:100%}
+  .bk-note{max-width:62%;padding:8px 10px;font-size:11.5px;gap:4px}
+  .bk-note-h{font-size:11px}
+  /* pages with a sticky jump bar under the header (/product) */
+  body:has(.pr-jump) .bk-sticky{padding-top:134px}
+}
+@media (prefers-reduced-motion:reduce){
   .bk-pin{display:none}
   .bk-mobile{display:grid;gap:56px;padding-top:48px}
 }
