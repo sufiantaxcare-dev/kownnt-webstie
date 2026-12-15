@@ -118,13 +118,13 @@ test('With reduced motion: nothing pinned, everything visible, laptop already op
   await send('Emulation.setEmulatedMedia', { features: [] });
 });
 
-test('On a phone: blocks fit, and tapping a step switches the screen', { skip }, async () => {
+test('On a phone: blocks fit, and the band is pinned: scrolling switches the screen like desktop', { skip }, async () => {
   await go(URL_, 390, 844, true);
   assert.equal(await ev(`document.documentElement.scrollWidth <= innerWidth + 1`), true, `width ${await ev('document.documentElement.scrollWidth')}`);
   const wide = await ev(`[...document.querySelectorAll('#ga *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1&&!e.closest('.deco,[data-clip]')}).slice(0,4).map(e=>e.tagName+'.'+e.className)`);
   assert.deepEqual(wide, []);
-  await ev(`${q('#ga-band')}.scrollIntoView()`); await sleep(400);
-  await ev(`[...document.querySelectorAll('#ga-band .bk-band-steps button')][1].click()`);
+  const n = await ev(`document.querySelectorAll('#ga-band .bk-band-steps button').length`);
+  await ev(`(()=>{const p=document.querySelector('#ga-band .bk-band-pin'),top=p.getBoundingClientRect().top+scrollY,run=p.offsetHeight-innerHeight;scrollTo(0,top+run*(1.5/${n}))})()`);
   assert.ok(await wait(`[...document.querySelectorAll('#ga-band .bk-band-phone .stack img')][1].dataset.on==='true'`));
   assert.equal(await ev(`[...document.querySelectorAll('#ga-band .bk-band-steps button')][1].getAttribute('aria-current')`), 'step');
 });

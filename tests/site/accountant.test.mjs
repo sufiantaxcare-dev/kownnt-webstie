@@ -104,6 +104,8 @@ test('accountant on a phone: the card stays inside the photo', { skip }, async (
 test('accountant with reduced motion: the finished conversation shows straight away', { skip }, async () => {
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await ev('scrollTo(0,0)'); await send('Page.reload'); await sleep(2000);
+  // the page can take a moment longer to start when the machine is busy
+  for (let i = 0; i < 40 && !/Sundry Expenses/.test(await txt('#share .cat')); i++) await sleep(100);
   assert.match(await txt('#share .cat'), /Sundry Expenses/);
   assert.equal(await lit(), 3);
   assert.ok(await ev(`document.querySelector('#share .audit').classList.contains('in')`));

@@ -10,7 +10,8 @@ import { picImg, type Pic } from './a-pic';
 
 export type BandScreen = { shot: Pic; label: string; note?: string };
 
-const WIDE = '(min-width: 961px) and (prefers-reduced-motion: no-preference)';
+// Pinned wherever motion is allowed (phones too since 15 Dec 2026); with reduced motion the steps are tapped instead.
+const WIDE = '(prefers-reduced-motion: no-preference)';
 
 export function BandStage({ eyebrow, title, text, screens, cta }: { eyebrow?: string; title: string; text?: React.ReactNode; screens: ReadonlyArray<BandScreen>; cta?: React.ReactNode }): React.JSX.Element {
   const [on, setOn] = useState(0);
