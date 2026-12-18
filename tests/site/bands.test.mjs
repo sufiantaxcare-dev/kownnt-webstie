@@ -40,7 +40,7 @@ const effective = (sel) => ev(`(()=>{let e=document.querySelector(${JSON.stringi
 const image = (sel) => ev(`getComputedStyle(document.querySelector(${JSON.stringify(sel)})).backgroundImage`);
 
 const MAP = [
-  ['#hero', PAPER, 'hero (Stage)'],
+  ['#hero', PAPER, 'hero (Studio)'],
   ['.proof', WHITE, 'proof strip'],
   ['#product', MIST, 'product tour'],
   ['#features', PAPER, 'feature rows'],
@@ -51,7 +51,7 @@ const MAP = [
   ['#pricing', PAPER, 'pricing'],
   ['#faq', PAPER, 'FAQ'],
   ['#start', NAVY, 'closing band'],
-  ['.foot', DEEP, 'footer'],
+  ['.foot', MIST, 'footer'], // 18 Dec 2026: the owner asked for a light footer (was DEEP navy)
 ];
 
 test('each section has the background from the plan', { skip: !CHROME && 'Chrome not found' }, async () => {

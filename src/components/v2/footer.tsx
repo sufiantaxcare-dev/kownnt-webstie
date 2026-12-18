@@ -1,5 +1,6 @@
 import { site } from '@/content/site';
 import { footerNav, legalLinks } from '@/content/pages';
+import { Motifs } from '@/components/v2/page/motifs';
 
 /*
  * The new-design footer (Dec 2026), on every page in app/(v2). Same content as the old footer:
@@ -34,6 +35,7 @@ export function SiteFooter(): React.JSX.Element {
   return (
     <footer className="foot">
       <div className="foot-glow" aria-hidden="true" />
+      <Motifs names={['receipt', 'coins']} ribbon />
       <div className="wrap">
         <div className="foot-main">
           <div className="foot-brand" data-rv="">

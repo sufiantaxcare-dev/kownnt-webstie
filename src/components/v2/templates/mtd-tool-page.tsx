@@ -13,6 +13,16 @@ import { CloseBand, DraftNote, Ico, PageHero, RelatedPages, Section, SectionHead
 
 export type NextCard = { icon: string; title: string; body: string; link: { label: string; hrefs: string[] } };
 
+/** "Before you rely on it": a short intro, how the figure is worked out, what it leaves out and where the rates come from. */
+export type ToolBasis = {
+  taxYear: string;
+  rules: React.ReactNode;
+  reviewed: string | null;
+  steps?: React.ReactNode[];
+  excludes?: string[];
+  sources?: ReadonlyArray<{ label: string; url: string }>;
+};
+
 export type MtdToolPageProps = {
   draftChecks?: string[];
   trail: Crumb[];
@@ -20,7 +30,7 @@ export type MtdToolPageProps = {
   title: string;
   lede: React.ReactNode;
   tool: React.ReactNode;
-  basis: { taxYear: string; rules: React.ReactNode; reviewed: string | null };
+  basis: ToolBasis;
   how: { title: string; items: Array<{ title: string; body: string }> };
   next: NextCard[];
   related: string[];
@@ -105,32 +115,103 @@ export function MtdToolPage(p: MtdToolPageProps): React.JSX.Element {
       </Section>
 
       <Section labelledBy="basis-title" className="tight">
-        <div className="ct-basis pg-panel" data-rv="">
-          <div className="ct-basis-copy">
-            <p className="eyebrow">
-              <Ico id="i-shield" /> Before you rely on it
-            </p>
-            <h2 className="h2" id="basis-title">
-              An estimate, not advice
-            </h2>
-            <p>{p.basis.rules}</p>
-          </div>
-          <dl className="ct-basis-meta">
-            <div>
-              <dt>Rules used</dt>
-              <dd>{p.basis.taxYear}</dd>
-            </div>
-            <div>
-              <dt>Checked by</dt>
-              <dd>{p.basis.reviewed ?? 'Awaiting review by a qualified accountant'}</dd>
-            </div>
-          </dl>
-        </div>
+        <BasisBlock basis={p.basis} />
       </Section>
 
       <RelatedPages hrefs={p.related} title="Read next" />
       <FaqExplorer id="faq" items={p.faq} tone="mist" />
       <CloseBand />
     </>
+  );
+}
+
+// the site a source comes from, e.g. "gov.uk" (shown in capitals), and its title without the "GOV.UK:" prefix
+const host = (url: string): string => new URL(url).hostname.replace(/^www\./, '');
+const title = (label: string): string => label.replace(/^[^:]{2,20}:\s*/, '');
+
+function BasisBlock({ basis }: { basis: ToolBasis }): React.JSX.Element {
+  const done = !!basis.reviewed;
+  return (
+    <div className="ct-basis pg-panel" data-rv="">
+      <div className="ct-basis-copy">
+        <p className="eyebrow">
+          <Ico id="i-shield" /> Before you rely on it
+        </p>
+        <h2 className="h2" id="basis-title">
+          An estimate, not advice
+        </h2>
+        <p className="ct-basis-intro">{basis.rules}</p>
+
+        {basis.steps?.length ? (
+          <div className="ct-basis-part">
+            <h3 className="ct-basis-h">How the figure is worked out</h3>
+            <ol className="ct-basis-steps">
+              {basis.steps.map((step, i) => (
+                <li key={i} data-rv="" style={delay(i + 1)}>
+                  <span className="ct-step-n" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span className="ct-step-t">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
+
+        {basis.excludes?.length ? (
+          <div className="ct-basis-part">
+            <h3 className="ct-basis-h">Not included</h3>
+            <ul className="ct-basis-out">
+              {basis.excludes.map((x) => (
+                <li key={x}>
+                  <Ico id="i-close" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {basis.sources?.length ? (
+          <div className="ct-basis-part">
+            <h3 className="ct-basis-h">Where the rates come from</h3>
+            <ul className="ct-basis-srcs">
+              {basis.sources.map((s) => (
+                <li key={s.url}>
+                  <a className="ct-basis-src" href={s.url} rel="noopener" target="_blank">
+                    <span className="ct-src-host">{host(s.url)}</span>
+                    <span className="ct-src-label">{title(s.label)}</span>
+                    <Ico id="i-arrow" className="ico ct-src-go" />
+                    <span className="tx-sr"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+
+      <dl className="ct-basis-meta">
+        <div className="ct-basis-card">
+          <dt>
+            <Ico id="i-history" /> Rules used
+          </dt>
+          <dd>{basis.taxYear}</dd>
+        </div>
+        <div className="ct-basis-card">
+          <dt>
+            <Ico id="i-check" /> Checked by
+          </dt>
+          <dd>
+            <span className="ct-basis-status" data-state={done ? 'done' : 'pending'}>
+              <span className="ct-dot" aria-hidden="true"></span>
+              {done ? 'Reviewed' : 'Awaiting review by a qualified accountant'}
+            </span>
+            {done ? <span className="ct-basis-who">{basis.reviewed}</span> : null}
+          </dd>
+        </div>
+        <p className="ct-basis-note">Tax depends on your whole situation. For a figure you can rely on, ask an accountant.</p>
+      </dl>
+    </div>
   );
 }

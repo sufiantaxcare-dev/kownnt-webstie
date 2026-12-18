@@ -62,8 +62,8 @@ export const PAGES: SitePage[] = [
 
   // Free tools
   { href: '/tools/mtd-checker', image: '/images/menu/mtd-checker.webp', label: 'Making Tax Digital checker', short: 'MTD checker', blurb: 'Find out when MTD for Income Tax starts for you.', group: 'tools', status: 'draft' },
-  { href: '/tools/tax-calculator', label: 'Sole trader tax calculator', blurb: 'Estimate your Income Tax and National Insurance.', group: 'tools', status: 'planned' },
-  { href: '/tools/vat-calculator', label: 'VAT calculator', blurb: 'Add or remove VAT in a second.', group: 'tools', status: 'planned' },
+  { href: '/tools/tax-calculator', label: 'Sole trader tax calculator', blurb: 'Estimate your Income Tax and National Insurance.', group: 'tools', status: 'draft' },
+  { href: '/tools/vat-calculator', label: 'VAT calculator', blurb: 'Add or remove VAT in a second.', group: 'tools', status: 'draft' },
   { href: '/tools/invoice-template', label: 'Free invoice template', blurb: 'A clean invoice you can fill in.', group: 'tools', status: 'planned' },
   { href: '/resources', image: '/images/menu/vat-deadlines.webp', label: 'VAT deadline checker', blurb: 'When your next VAT return is due.', group: 'tools', status: 'live', updated: '2026-10-19' },
 
@@ -72,7 +72,7 @@ export const PAGES: SitePage[] = [
 
   // Company
   { href: '/about', label: 'About us', blurb: 'Who we are and why we built kownt.ai.', group: 'company', status: 'draft' },
-  { href: '/security', label: 'Security', blurb: 'How we protect your data.', group: 'company', status: 'planned' },
+  { href: '/security', label: 'Security', blurb: 'How we protect your data.', group: 'company', status: 'draft' },
   { href: '/contact', image: '/images/menu/contact.webp', label: 'Contact', blurb: 'Email us or book a demo.', group: 'company', status: 'draft' },
 
   // Legal

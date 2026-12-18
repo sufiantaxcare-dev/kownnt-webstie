@@ -20,7 +20,7 @@ export function PriceCalc({ pricing }: { pricing: Pricing }): React.JSX.Element 
         <button type="button" data-step="-1" aria-label="One fewer business" disabled={p.count <= 1} onClick={() => setN(p.count - 1)}>
           −
         </button>
-        <span className="pp-count num" aria-hidden="true">
+        <span className="pp-count num" aria-hidden="true" key={p.count}>
           {p.count}
         </span>
         <button type="button" data-step="1" aria-label="One more business" disabled={p.count >= 20} onClick={() => setN(p.count + 1)}>
@@ -89,7 +89,7 @@ export function FirmCalc({ pricing }: { pricing: Pricing }): React.JSX.Element {
         </div>
       </dl>
       <p className="pp-firm-save">
-        That is <b className="num">{money(f.saving)}</b> a month less than {f.clients} {f.clients === 1 ? 'business' : 'businesses'} at the normal price.
+        That is <b className="num" key={f.saving}>{money(f.saving)}</b> a month less than {f.clients} {f.clients === 1 ? 'business' : 'businesses'} at the normal price.
       </p>
       <p className="sr" aria-live="polite">
         {f.clients} clients: your firm pays {money(f.net)} plus VAT, saving {money(f.saving)} a month.

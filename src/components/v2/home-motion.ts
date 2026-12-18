@@ -98,7 +98,7 @@ $$('[data-hero-set]').forEach(function(b){b.addEventListener('click',function(){
 /* ---------- hero: gentle depth that follows the mouse ---------- */
 (function(){
   if(reduced||!finePointer)return;
-  var hero=$('.hero'),layers=[[$('.hero-photo'),-7],[$('.hero-laptop'),-5],[$('.hero-phone'),9],[$('.chip-a'),16],[$('.chip-b'),13]];
+  var hero=$('.hero'),layers=[[$('.hero-scene'),-6],[$('.chip-a'),14],[$('.chip-b'),11]].filter(function(p){return p[0]});
   var tx=0,ty=0,cx=0,cy=0,run=false;
   function step(){
     cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;

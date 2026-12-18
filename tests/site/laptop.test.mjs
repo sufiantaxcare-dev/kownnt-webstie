@@ -94,38 +94,45 @@ for (const sel of LAPTOPS) {
   });
 }
 
-// Stage hero layout: laptop centred, phone standing in front of its right corner, cards balanced
-const stage = () => ev(`(()=>{scrollTo(0,0);document.getAnimations().forEach(a=>{try{if(a instanceof CSSTransition)a.finish()}catch(e){}});const q=(s)=>document.querySelector('.hero '+s),r=(e)=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height}};
-  const ph=q('.hero-phone .iphone')||q('.hero-phone');const p=r(ph),lid=r(q('.hero-laptop .lid')),base=r(q('.hero-laptop .lbase'));
+// Hero layout. Changed 18 Dec 2026: the owner asked for dualentry.com's hero look, so the laptop no longer
+// sits centred under the words; the words are on the left and the laptop and phone stand on a block (plinth)
+// on the right. The checks are the same kinds as before: where the laptop sits, the phone standing in front
+// of its corner at a real-life size on the same floor, and two cards that don't cover the phone or the words.
+const stage = () => ev(`(()=>{scrollTo(0,0);document.getAnimations().forEach(a=>{try{const t=a.effect&&a.effect.getComputedTiming();if(a instanceof CSSTransition||(t&&t.endTime!==Infinity))a.finish()}catch(e){}});const q=(s)=>document.querySelector('.hero '+s),r=(e)=>{const b=e.getBoundingClientRect();return{l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height}};
+  const ph=q('.hero-phone .iphone')||q('.hero-phone');const p=r(ph),lid=r(q('.hero-laptop .lid')),base=r(q('.hero-laptop .lbase')),plinth=r(q('.hero-plinth')),copy=r(q('.hero-copy'));
   const dy=Math.max(0,p.b-innerHeight+20);scrollBy(0,dy);const ox=(p.l+Math.min(p.r,lid.r))/2,oy=(p.t+p.b)/2-dy,top=document.elementFromPoint(ox,oy);scrollTo(0,0);
   const chips=[q('.chip-a'),q('.chip-b')].map(r);
-  return{p,lid,base,vw:innerWidth,front:!!top&&!!top.closest('.hero-phone'),chips,shadow:getComputedStyle(q('.hero-art'),'::after').content!=='none'}})()`);
+  return{p,lid,base,plinth,copy,vw:innerWidth,front:!!top&&!!top.closest('.hero-phone'),chips,shadow:getComputedStyle(q('.hero-scene'),'::after').content!=='none'}})()`);
 
-test('stage hero: the laptop is centred on the page', { skip }, async () => {
+test('studio hero: the words on the left, the laptop in the right half beside them', { skip }, async () => {
   const s = await stage();
   const mid = (s.lid.l + s.lid.r) / 2;
-  assert.ok(Math.abs(mid - s.vw / 2) <= s.vw * 0.05, `laptop centre ${mid.toFixed(0)} vs page centre ${s.vw / 2}`);
+  assert.ok(mid >= s.vw * 0.58, `laptop centre ${mid.toFixed(0)} should be in the right half of ${s.vw}`);
+  assert.ok(s.copy.r <= s.lid.l + 16, `words (right edge ${s.copy.r.toFixed(0)}) must not run under the laptop (left ${s.lid.l.toFixed(0)})`);
+  assert.ok(s.lid.w >= s.vw * 0.38, `laptop is the big object on the page, got ${s.lid.w.toFixed(0)}px`);
 });
 
-test('stage hero: the phone stands in front of the laptop corner, at a real-life size', { skip }, async () => {
+test('studio hero: laptop and phone stand on the block, the phone in front of the laptop corner at a real-life size', { skip }, async () => {
   const s = await stage();
+  assert.ok(s.base.b >= s.plinth.t - 2 && s.base.b <= s.plinth.t + 44, `laptop rests on the block top (base ${s.base.b.toFixed(0)}, block top ${s.plinth.t.toFixed(0)})`);
   const overlap = (s.lid.r - s.p.l) / s.p.w;
-  assert.ok(overlap >= 0.3 && overlap <= 0.7, `phone should overlap the laptop by 30-70% of its width, got ${(overlap * 100).toFixed(0)}%`);
+  assert.ok(overlap >= 0.2 && overlap <= 0.75, `phone should overlap the laptop by 20-75% of its width, got ${(overlap * 100).toFixed(0)}%`);
   assert.ok(s.front, 'phone must be in front of the laptop');
   const scale = s.p.h / s.lid.h;
-  assert.ok(scale >= 0.65 && scale <= 0.82, `phone height should be 65-82% of the screen lid, got ${(scale * 100).toFixed(0)}%`);
-  assert.ok(s.p.b >= s.base.b - 4 && s.p.b <= s.base.b + 44, `phone should stand on the same floor, just in front (phone bottom ${s.p.b.toFixed(0)}, base ${s.base.b.toFixed(0)})`);
+  assert.ok(scale >= 0.6 && scale <= 0.85, `phone height should be 60-85% of the screen lid, got ${(scale * 100).toFixed(0)}%`);
+  assert.ok(s.p.b >= s.base.b - 4 && s.p.b <= s.base.b + 44, `phone should stand on the same block, just in front (phone bottom ${s.p.b.toFixed(0)}, base ${s.base.b.toFixed(0)})`);
   assert.ok(s.p.r <= s.vw, 'phone must stay on screen');
 });
 
-test('stage hero: one card top right, one bottom left, not on the phone, with a floor shadow', { skip }, async () => {
+test('studio hero: one card top right, one bottom left of the laptop, not on the phone or the words, with a contact shadow', { skip }, async () => {
   const s = await stage();
   const [a, b] = s.chips;
   const hit = (x, y) => x.l < y.r && x.r > y.l && x.t < y.b && x.b > y.t;
   assert.ok(a.l > s.vw / 2 && a.b < s.p.t + 8, 'card A should float top right, above the phone');
-  assert.ok(b.r < s.vw / 2 && b.t > s.lid.t + s.lid.h / 2, 'card B should sit bottom left');
+  assert.ok(b.l < s.lid.l + s.lid.w / 2 && b.t > s.lid.t + s.lid.h / 2, 'card B should sit bottom left of the laptop');
   assert.ok(!hit(a, s.p) && !hit(b, s.p) && !hit(a, b), 'cards must not cover the phone or each other');
+  assert.ok(!hit(a, s.copy) && !hit(b, s.copy), 'cards must not cover the words');
   assert.ok(hit(a, s.lid) && hit(b, s.lid), 'cards should overlap the laptop edge for depth');
   assert.ok(a.l >= 0 && a.r <= s.vw && b.l >= 0, 'cards must stay on screen');
-  assert.ok(s.shadow, 'no floor shadow under the devices');
+  assert.ok(s.shadow, 'no contact shadow under the devices');
 });

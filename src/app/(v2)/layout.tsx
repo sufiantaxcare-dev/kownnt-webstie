@@ -12,8 +12,10 @@ import './redo-1.css';
 import './redo-2.css';
 import './redo-3.css';
 import './redo-4.css';
+import './new-pages.css';
 import { site } from '@/content/site';
 import { mainNav } from '@/content/pages';
+import { navFeatures } from '@/content/nav-features';
 import { Sprite } from '@/components/v2/sprite';
 import { SiteHeader } from '@/components/v2/header';
 import { SiteFooter } from '@/components/v2/footer';
@@ -40,7 +42,7 @@ export default function V2Layout({ children }: { children: React.ReactNode }): R
         Skip to content
       </a>
       <Sprite />
-      <SiteHeader groups={mainNav()} logInUrl={site.logInUrl} startUrl={site.getStartedUrl} />
+      <SiteHeader groups={mainNav()} features={navFeatures()} logInUrl={site.logInUrl} startUrl={site.getStartedUrl} />
       <main id="top">{children}</main>
       <SiteFooter />
       <PageMotion />

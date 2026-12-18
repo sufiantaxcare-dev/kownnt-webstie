@@ -87,9 +87,40 @@ test('Footer: giant faint wordmark sits behind, hidden from screen readers', { s
   assert.ok(w.size > 200, 'big');
 });
 
+// 18 Dec 2026: the owner asked for a light footer (added before the change).
+test('Footer: light background with dark, readable text', { skip }, async () => {
+  const r = await ev(`(()=>{
+    const rgb=c=>c.match(/[\\d.]+/g).slice(0,3).map(Number);
+    const lum=c=>{const v=rgb(c).map(x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+    const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05)};
+    const f=document.querySelector('.foot'); const bg=getComputedStyle(f).backgroundColor;
+    const sels=['.foot-pitch','.foot-cols h4','.foot-cols a','.foot-strip-t','.foot-mail','.foot-legal a','.foot-bar p','.foot-fine p','.foot-trust li','.foot-top','.foot .wm','.foot-store'];
+    const under=e=>{while(e){const c=getComputedStyle(e).backgroundColor;if(!/rgba\\(0, 0, 0, 0\\)|transparent/.test(c)&&!/, 0\\.[0-8]\\d*\\)$/.test(c))return c;e=e.parentElement}return bg};
+    const low=sels.map(s=>{const e=f.querySelector(s);return [s,e?ratio(getComputedStyle(e).color,under(e)):0]}).filter(([,r])=>r<4.5).map(([s,r])=>s+' '+r.toFixed(2));
+    return {bgLum:lum(bg),low};
+  })()`);
+  assert.ok(r.bgLum > 0.8, `light background (luminance ${r.bgLum.toFixed(2)})`);
+  assert.deepEqual(r.low, [], 'every bit of text at least 4.5:1 against the footer');
+});
+
+// 18 Dec 2026: the owner asked for background drawings in the footer, like the home page (added before the change).
+test('Footer: background drawings and ribbon behind the content, decorative only', { skip }, async () => {
+  const r = await ev(`(()=>{const f=document.querySelector('.foot');const d=f.querySelector(':scope > .pm-deco');if(!d)return null;
+    const ds=getComputedStyle(d);const w=getComputedStyle(f.querySelector(':scope > .wrap'));
+    return {ribbon:!!d.querySelector('.pm-ribbon'),drawings:d.querySelectorAll('svg:not(.pm-ribbon)').length,hidden:d.getAttribute('aria-hidden'),pe:ds.pointerEvents,behind:(+ds.zIndex||0)<(+w.zIndex||0)}})()`);
+  assert.ok(r, 'drawings layer in the footer');
+  assert.ok(r.ribbon, 'the flowing ribbon');
+  assert.ok(r.drawings >= 2, `${r.drawings} line drawings`);
+  assert.equal(r.hidden, 'true', 'hidden from screen readers');
+  assert.equal(r.pe, 'none', 'never in the way of a click');
+  assert.ok(r.behind, 'sits behind the links');
+});
+
 test('Footer: phone layout fits with no sideways scroll', { skip }, async () => {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await sleep(600);
-  const r = await ev(`(()=>{const f=document.querySelector('.foot');const over=[...f.querySelectorAll('*')].filter(e=>!e.closest('.foot-word')&&e.getBoundingClientRect().right>391).map(e=>e.className);const hs=[...f.querySelectorAll('.foot-cols h4')].map(h=>Math.round(h.getBoundingClientRect().left));return {over,cols:new Set(hs).size}})()`);
+  const r = await ev(`(()=>{const f=document.querySelector('.foot');const over=[...f.querySelectorAll('*')].filter(e=>!e.closest('.foot-word, .pm-deco')&&e.getBoundingClientRect().right>391).map(e=>e.className);const hs=[...f.querySelectorAll('.foot-cols h4')].map(h=>Math.round(h.getBoundingClientRect().left));return {over,cols:new Set(hs).size,wide:(scrollTo(200,scrollY),scrollX)}})()`);
+  // 18 Dec 2026: the background drawings are clipped like the wordmark, so they are skipped above; this checks the page itself never scrolls sideways (it tries to, and must stay at 0).
+  assert.equal(r.wide, 0, `page scrolled ${r.wide}px sideways`);
   assert.deepEqual(r.over, [], 'nothing past the right edge');
   assert.equal(r.cols, 2, 'two columns of links on a phone');
 });

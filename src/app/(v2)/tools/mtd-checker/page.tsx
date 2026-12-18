@@ -33,13 +33,13 @@ export default function MtdCheckerPage(): React.JSX.Element {
       motif={['vatboxes', 'calendar']}
       basis={{
         taxYear: 'Making Tax Digital for Income Tax limits for April 2026, 2027 and 2028',
-        rules: (
-          <>
-            This checker adds up your self-employment and UK property income before expenses, and compares it with the
-            limits HMRC has set: £50,000, £30,000 and £20,000. It doesn’t cover exemptions, partnerships or foreign
-            income. HMRC writes to people who need to join; <a href="https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax" rel="noopener" target="_blank">GOV.UK has the full rules</a>.
-          </>
-        ),
+        rules: 'HMRC writes to people who need to join. Here is how the checker works it out and what it leaves out.',
+        steps: [
+          'Adds up your self-employment and UK property income, before expenses.',
+          'Compares the total with the limits HMRC has set: £50,000, £30,000 and £20,000.',
+        ],
+        excludes: ['Exemptions', 'Partnerships', 'Foreign income'],
+        sources: [{ label: 'GOV.UK: Find out if and when you need to use Making Tax Digital for Income Tax', url: 'https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax' }],
         reviewed: null,
       }}
       how={{

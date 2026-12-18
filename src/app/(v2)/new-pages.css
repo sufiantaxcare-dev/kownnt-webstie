@@ -1,0 +1,571 @@
+/* New pages, 17 Dec 2026 (docs/NEW_PAGES_DESIGN.md): tax calculator (tx-*). Built on the MTD checker's ct-* card. */
+
+/* ---------- Tax calculator ---------- */
+.tx-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.tx-seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tx-check{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink2);cursor:pointer;min-height:44px}
+.tx-check input{width:20px;height:20px;margin:0;accent-color:var(--blue);flex:none}
+.ct-money-input input:disabled{background:#f2f4f8;color:var(--slate)}
+.tx-hint-allowance{margin:0;padding:10px 14px;border-radius:10px;background:var(--ok-soft);color:#0b5a38;font-size:14.5px}
+.tx-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.tx-answer{display:flex;flex-direction:column;gap:16px;min-height:340px;scroll-margin-top:88px}
+.tx-answer .ct-step-h{margin-bottom:0}
+.tx-top{display:flex;flex-direction:column;gap:2px}
+.tx-top-label{font-size:14px;color:var(--slate);font-weight:500}
+.tx-headline{font-size:clamp(36px,4vw,48px);font-weight:650;letter-spacing:-.025em;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.tx-month{font-size:15px;color:var(--ink2)}
+.tx-note{margin:0;padding:12px 14px;border-radius:10px;background:var(--due-soft);color:#6b4200;font-size:14.5px}
+.tx-small{margin:0;font-size:13.5px;color:var(--slate);line-height:1.55}
+.tx-small a,.tx-left-out a{color:var(--blue)}
+
+.tx-bar{display:flex;flex-direction:column;gap:10px}
+.tx-bar-track{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--line)}
+.tx-bar-track i{display:block;height:100%;transition:width .35s var(--ease)}
+.tx-keep{background:var(--ok)}
+.tx-tax{background:var(--blue)}
+.tx-ni{background:#8fb6ec}
+.tx-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--ink2)}
+.tx-key>span{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.tx-key i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.tx-steps{margin:0;display:flex;flex-direction:column;font-size:14.5px}
+.tx-steps>div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px dashed var(--line2)}
+.tx-steps dt{color:var(--ink2)}
+.tx-steps dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tx-steps .tx-sum{border-bottom-style:solid}
+.tx-steps .tx-sum dt,.tx-steps .tx-sum dd{font-weight:600;color:var(--ink)}
+.tx-steps .tx-sub dt,.tx-steps .tx-sub dd{color:var(--slate)}
+.tx-steps .tx-total{border-bottom:0;padding-top:10px}
+
+.tx-when{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.tx-when-h{margin:0;font-size:15px;font-weight:600;color:var(--ink)}
+.tx-when ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tx-when li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:14.5px;color:var(--ink2)}
+.tx-date{font-weight:600;color:var(--ink)}
+
+.tx-left-out{font-size:14px;color:var(--ink2)}
+.tx-left-out summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px;display:flex;align-items:center}
+.tx-left-out p{margin:6px 0 0;color:var(--slate);line-height:1.55}
+
+/* The answer column on wide screens spans the title and the three steps. */
+@media (min-width:961px){
+  /* Steps stay packed at the top; a last flexible row takes the extra height of the tall answer column. */
+  .r3-tool-hero .tx-tool{grid-template-rows:repeat(4,auto) 1fr}
+  .r3-tool-hero .tx-tool>.ct-step-answer{grid-row:1/span 5}
+}
+
+/* Phone: a slim bar pinned to the bottom with the answer, until the answer card is on screen. */
+.tx-pin{display:none}
+@media (max-width:760px){
+  .tx-pin{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:14px;background:var(--navy);color:var(--on-navy);box-shadow:var(--shadow-lg);font-size:15px;animation:tx-pin-in .3s var(--ease)}
+  .tx-pin[hidden]{display:none}
+  .tx-pin b{color:#fff;font-size:17px}
+  .tx-pin a{color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+  .tx-answer{min-height:0}
+}
+@keyframes tx-pin-in{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tx-pin{animation:none}.tx-bar-track i{transition:none}}
+/* A fieldset's legend breaks the line between steps; the numbered circles already separate them, so no line here. */
+.tx-tool fieldset.ct-step+fieldset.ct-step{border-top:0;padding-top:8px}
+
+/* ---------- Payments on account article (poa-*) ---------- */
+.poa-work{margin:28px 0;padding:clamp(20px,2.6vw,28px);border-radius:18px;background:#f5f8fc;border:1px solid var(--line);display:flex;flex-direction:column;gap:16px;font-size:15.5px}
+.poa-work-tag{margin:0;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.prose .poa-work-title,.poa-work-title{margin:0;font-size:19px;letter-spacing:-.01em;color:var(--ink)}
+.poa-money{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end}
+.poa-money>span:first-child{display:flex;flex-direction:column;color:var(--ink);font-weight:500}
+.poa-paye{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.poa-paye legend{padding:0;margin-bottom:10px;font-weight:500;color:var(--ink)}
+.poa-result{min-height:96px}
+.poa-result p{margin:0;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.poa-result ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.poa-result li{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);color:var(--ink2);margin:0}
+.poa-result b{color:var(--ink)}
+
+.poa-first{margin:28px 0;padding:clamp(20px,2.6vw,28px);border-radius:18px;border:1px solid var(--line);background:#fff}
+.poa-first-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:end}
+.poa-col{display:flex;flex-direction:column;gap:10px}
+.poa-col-date,.poa-col-total{margin:0;font-weight:600;color:var(--ink);font-size:15px}
+.poa-col-total{color:var(--ink2);font-weight:500}
+.poa-stack{display:flex;flex-direction:column;height:calc(var(--h) * 1.6px);min-height:72px;border-radius:12px;overflow:hidden}
+.poa-seg{display:flex;align-items:center;padding:8px 12px;font-size:13.5px;line-height:1.35;color:#fff}
+.poa-seg-bill{background:var(--blue)}
+.poa-seg-next{background:#8fb6ec;color:var(--navy)}
+.poa-first figcaption{margin-top:16px;font-size:14.5px;color:var(--ink2);line-height:1.6}
+@media (max-width:600px){
+  .poa-money{grid-template-columns:minmax(0,1fr)}
+
+  .poa-first-cols{gap:12px}
+  .poa-seg{font-size:12.5px;padding:6px 8px}
+}
+
+/* ---- Tax calculator redesign, 18 Dec: navy result card, share ring, profit ladder, sliders, payment tiles ---- */
+/* Sliders under the money boxes */
+.tx-range{display:flex;flex-direction:column;gap:4px;margin:-4px 0 2px;--p:0%}
+.tx-range input{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
+.tx-range input::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--blue) var(--p),var(--line) var(--p))}
+.tx-range input::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
+.tx-range input::-moz-range-progress{height:6px;border-radius:999px;background:var(--blue)}
+.tx-range input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 2px 6px rgba(5,105,214,.3);transition:transform .15s var(--ease)}
+.tx-range input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 2px 6px rgba(5,105,214,.3)}
+.tx-range input:active::-webkit-slider-thumb{transform:scale(1.15)}
+.tx-range input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+.tx-range input:disabled{opacity:.4;cursor:not-allowed}
+.tx-range-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--slate);font-variant-numeric:tabular-nums}
+
+/* Empty answer: a faint preview and an example button */
+.tx-empty{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:22px;border-radius:16px;border:1px dashed var(--line2);background:#fff}
+.tx-empty p{margin:0;color:var(--ink2);font-size:15px}
+.tx-ghost{display:grid;gap:8px;width:100%}
+.tx-ghost i{display:block;height:12px;border-radius:999px;background:linear-gradient(90deg,#eef2f8,#f6f8fb,#eef2f8);background-size:200% 100%;animation:tx-shimmer 2.4s linear infinite}
+.tx-ghost i:first-child{height:34px;width:46%;border-radius:10px}
+.tx-ghost i:nth-child(2){width:88%}
+.tx-ghost i:nth-child(3){width:64%}
+.tx-example{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--blue);background:var(--blue-soft);color:var(--blue);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.tx-example:hover{background:var(--blue);color:#fff}
+.tx-example:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@keyframes tx-shimmer{from{background-position:200% 0}to{background-position:0 0}}
+
+/* The navy result card */
+.tx-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 20px;align-items:center;padding:22px 22px 20px;border-radius:18px;background:radial-gradient(120% 140% at 100% 0%,#1c3a78 0%,var(--navy) 58%);color:var(--on-navy);box-shadow:0 18px 40px -18px rgba(10,18,38,.55)}
+.tx-result .tx-top-label{color:var(--on-navy2)}
+.tx-result .tx-headline{color:#fff;font-size:clamp(40px,4.4vw,54px);animation:tx-pop .45s var(--ease)}
+.tx-result .tx-month{color:var(--on-navy)}
+@keyframes tx-pop{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tx-ring{position:relative;width:112px;height:112px;flex:none}
+.tx-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tx-ring circle{fill:none;stroke-width:11}
+.tx-ring-bg{stroke:rgba(255,255,255,.1)}
+.tx-ring-arc{transition:stroke-dasharray .5s var(--ease),stroke-dashoffset .5s var(--ease)}
+.tx-ring-arc.tx-keep{stroke:#34c58a}
+.tx-ring-arc.tx-tax{stroke:#5aa2ff}
+.tx-ring-arc.tx-ni{stroke:#b9d4ff}
+.tx-ring-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.tx-ring-mid b{font-size:22px;color:#fff;font-weight:650}
+.tx-ring-mid span{font-size:12px;color:var(--on-navy2)}
+.tx-stats{grid-column:1/-1;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.1)}
+.tx-stats>div{padding:10px 12px;background:rgba(10,18,38,.55)}
+.tx-stats dt{font-size:12px;line-height:1.3;color:var(--on-navy2)}
+.tx-stats dd{margin:2px 0 0;font-size:16px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.tx-stats>div:first-child dd{color:#5fe0a8}
+
+/* How the profit is taxed */
+.tx-ladder{display:flex;flex-direction:column;gap:10px}
+.tx-ladder-track{display:flex;gap:3px;height:14px}
+.tx-ladder-track i{display:block;min-width:4px;border-radius:4px;transition:flex-grow .45s var(--ease)}
+.tx-ladder [data-free]{background:var(--ok)}
+.tx-ladder [data-step="1"]{background:#8fb6ec}
+.tx-ladder [data-step="2"]{background:#4f8fe0}
+.tx-ladder [data-step="3"]{background:var(--blue)}
+.tx-ladder [data-step="4"]{background:#0b4a9a}
+.tx-ladder [data-step="5"]{background:#0a2f66}
+.tx-ladder [data-step="0"]:not([data-free]){background:#8fb6ec}
+.tx-ladder ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tx-ladder li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:baseline;gap:10px;font-size:14.5px;color:var(--ink)}
+.tx-ladder li>i{width:10px;height:10px;border-radius:3px;align-self:center}
+.tx-ladder li small{margin-left:8px;color:var(--slate);font-size:13.5px}
+.tx-ladder li b{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Workings fold-out */
+.tx-workings{border-top:1px solid var(--line);padding-top:6px}
+.tx-workings>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:15px;font-weight:600;color:var(--ink)}
+.tx-workings>summary::-webkit-details-marker{display:none}
+.tx-workings>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--slate);border-bottom:2px solid var(--slate);transform:rotate(45deg) translateY(-3px);transition:transform .2s var(--ease)}
+.tx-workings[open]>summary::after{transform:rotate(-135deg)}
+
+/* Payment timeline */
+.tx-when ol{position:relative;gap:10px}
+.tx-when li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.tx-when li:first-child{border-color:#bcd6f6;box-shadow:0 6px 18px -12px rgba(5,105,214,.5)}
+.tx-tile{display:flex;flex-direction:column;align-items:center;overflow:hidden;width:52px;border-radius:10px;border:1px solid var(--line2);background:#fff;line-height:1}
+.tx-tile span{width:100%;padding:4px 0;background:var(--blue);color:#fff;font-size:11px;font-weight:600;text-align:center;text-transform:uppercase;letter-spacing:.06em}
+.tx-tile b{padding:6px 0 7px;font-size:20px;color:var(--ink);font-weight:650}
+.tx-when-body{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--ink2);line-height:1.45}
+.tx-when-body time{font-size:15px;font-weight:600;color:var(--ink)}
+.tx-when-amt{font-size:17px;color:var(--ink);white-space:nowrap}
+
+@media (max-width:640px){
+  .tx-result{grid-template-columns:minmax(0,1fr) auto;padding:18px}
+  .tx-ring{width:88px;height:88px}
+  .tx-ring-mid b{font-size:18px}
+  .tx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tx-when li{grid-template-columns:48px minmax(0,1fr);gap:4px 12px}
+  .tx-when li .tx-tile{grid-row:1/span 2}
+  .tx-when-amt{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){
+  .tx-result .tx-headline,.tx-ghost i{animation:none}
+  .tx-ring-arc,.tx-ladder-track i{transition:none}
+}
+
+/* ---- Tax calculator first view, 18 Dec: live example preview + example buttons ---- */
+.tx-empty{gap:12px;padding:0;border:0;background:transparent}
+.tx-empty .tx-preview{width:100%}
+.tx-preview .tx-top-label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tx-preview-tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tx-preview-num{font-size:clamp(40px,4.4vw,54px);font-weight:650;letter-spacing:-.025em;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums;animation:tx-pop .45s var(--ease)}
+.tx-preview-dots{grid-column:1/-1;display:flex;gap:6px}
+.tx-preview-dots i{width:18px;height:4px;border-radius:999px;background:rgba(255,255,255,.18);transition:background .3s,width .3s var(--ease)}
+.tx-preview-dots i[data-on]{width:30px;background:#5fe0a8}
+.tx-empty .tx-empty-h{margin:6px 0 0;font-size:15.5px;font-weight:600;color:var(--ink)}
+.tx-empty .tx-empty-sub{margin:0;font-size:14px;color:var(--slate)}
+.tx-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.tx-examples .tx-example{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:60px;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--ink);text-align:left;box-shadow:0 1px 2px rgba(11,16,32,.04);transition:border-color .2s,box-shadow .2s,transform .2s var(--ease),background .2s}
+.tx-examples .tx-example b{font-size:15px;font-weight:600}
+.tx-examples .tx-example span{font-size:13px;font-weight:500;color:var(--slate)}
+.tx-examples .tx-example:hover,.tx-examples .tx-example:focus-visible{background:#fff;color:var(--ink);border-color:var(--blue);box-shadow:0 8px 20px -12px rgba(5,105,214,.55);transform:translateY(-2px)}
+.tx-examples .tx-example:hover b,.tx-examples .tx-example:focus-visible b{color:var(--blue)}
+.tx-empty .tx-small{margin-top:-2px}
+/* a gentle "start here" on the first box until something is typed */
+.tx-tool:has(.tx-empty) input[name="turnover"]:not(:focus){animation:tx-nudge 2.6s var(--ease) 1.2s 2}
+@keyframes tx-nudge{0%,100%{box-shadow:0 0 0 0 rgba(5,105,214,0)}40%{box-shadow:0 0 0 6px rgba(5,105,214,.18)}}
+@media (max-width:420px){.tx-examples{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.tx-preview-num,.tx-tool:has(.tx-empty) input[name="turnover"]{animation:none}.tx-examples .tx-example{transition:none}}
+
+/* ---- Six tax years, 18 Dec ---- */
+.tx-years{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ct-seg.tx-years span{flex-direction:column;gap:1px;height:auto;min-height:54px;padding:6px;line-height:1.2;white-space:normal}
+.tx-years small{font-size:11.5px;font-weight:500;color:var(--slate);opacity:.85}
+.tx-years input:checked+span small{color:var(--blue);opacity:1}
+.tx-past{margin:0;padding:10px 14px;border-radius:10px;background:var(--due-soft);color:#6b4200;font-size:14px;line-height:1.5}
+@media (max-width:480px){.tx-years{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- Year picker: two buttons + an "Earlier year" dropdown, 18 Dec ---- */
+.tx-years{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tx-year-more{position:relative}
+.tx-year-more select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;z-index:1}
+.ct-seg .tx-year-more>span[aria-hidden]{padding-right:22px}
+.tx-year-more[data-on="true"]>span[aria-hidden]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,16,32,.12)}
+.tx-year-more[data-on="true"] small{color:var(--blue);opacity:1}
+.tx-year-more:has(select:focus-visible)>span[aria-hidden]{outline:2px solid var(--blue);outline-offset:1px}
+.tx-year-chev{position:absolute;right:10px;top:50%;width:16px;height:16px;transform:translateY(-50%);fill:none;stroke:var(--slate);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media (max-width:480px){.tx-years{grid-template-columns:repeat(3,minmax(0,1fr))}.ct-seg.tx-years span{font-size:13px}.tx-years small{font-size:10.5px}.ct-seg .tx-year-more>span[aria-hidden]{padding-right:16px}.tx-year-chev{right:4px;width:14px}}
+
+/* ---- Payments on account, more engaging, 18 Dec ---- */
+/* Quick check */
+.poa-check{margin:28px 0;padding:clamp(20px,2.6vw,28px);border-radius:18px;background:linear-gradient(180deg,#f5f8fc,#fff);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px;font-size:15.5px}
+.poa-q{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:10px}
+.poa-q legend{display:flex;gap:10px;align-items:flex-start;padding:0;margin-bottom:10px;font-weight:500;color:var(--ink);line-height:1.45}
+.poa-q-n{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:600;margin-top:1px}
+.poa-q-in{animation:poa-in .35s var(--ease)}
+.poa-yesno{max-width:320px}
+.poa-verdict{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:14px 16px;border-radius:12px;background:#fff;border:1px dashed var(--line2);color:var(--ink2);line-height:1.5;transition:background .25s,border-color .25s}
+.poa-verdict b{color:var(--ink);font-size:16px}
+.poa-verdict[data-tone="free"]{background:var(--ok-soft);border:1px solid #b5dfc9}
+.poa-verdict[data-tone="free"] b{color:#0b5a38}
+.poa-verdict[data-tone="due"]{background:var(--blue-soft);border:1px solid #bcd6f6}
+.poa-verdict[data-tone="due"] b{color:var(--blue)}
+.poa-verdict-wait{color:var(--slate)}
+@keyframes poa-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* Work it out: inputs left, answer right */
+.poa-work{background:#fff;box-shadow:var(--shadow-lg)}
+.poa-work-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.poa-work-inputs{display:flex;flex-direction:column;gap:14px;min-width:0}
+.poa-work .poa-money{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:8px}
+.poa-examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--slate)}
+.poa-example{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums;transition:border-color .2s,color .2s,background .2s}
+.poa-example:hover,.poa-example[data-on]{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.poa-example:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.poa-out{min-width:0;position:sticky;top:96px}
+.poa-result{min-height:0}
+.poa-result>*{animation:poa-in .3s var(--ease)}
+.poa-empty{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px;border-radius:16px;border:1px dashed var(--line2);background:#f8fafd}
+.poa-empty-tiles{display:flex;gap:10px;opacity:.55}
+.poa-result .poa-empty p{margin:0;padding:0;border:0;background:none;color:var(--ink2)}
+.poa-total{display:flex;flex-direction:column;gap:2px;padding:18px 20px;border-radius:16px 16px 0 0;background:radial-gradient(120% 140% at 100% 0%,#1c3a78 0%,var(--navy) 58%);color:var(--on-navy)}
+.poa-total-label{font-size:13px;color:var(--on-navy2)}
+.poa-total b{font-size:clamp(32px,3.4vw,42px);font-weight:650;letter-spacing:-.02em;color:#fff;line-height:1.1;animation:tx-pop .45s var(--ease)}
+.poa-total span:last-child{font-size:14.5px}
+.poa-result ol{gap:0;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;overflow:hidden}
+.poa-result li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:0;border-top:1px solid var(--line)}
+.poa-result li:first-child{border-top:0}
+.poa-result li>b{font-size:16.5px;white-space:nowrap}
+.poa-result .tx-tile{width:48px}
+.poa-pay{display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.poa-pay time{font-size:15px;font-weight:600;color:var(--ink)}
+.poa-result .poa-first-note{margin:10px 0 0;padding:10px 14px;border-radius:10px;border:0;background:var(--due-soft);color:#6b4200;font-size:14px}
+.poa-none{padding:16px;border-radius:14px;background:var(--ok-soft);border:1px solid #b5dfc9;color:#0b5a38;line-height:1.55}
+.poa-none b{color:#0b5a38}
+
+/* First January: a slider to try any bill */
+.poa-first-try{display:flex;flex-direction:column;gap:6px;margin-bottom:18px;font-size:15px;color:var(--ink2);--p:0%}
+.poa-first-try b{color:var(--ink);font-size:18px}
+.poa-first-try input{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
+.poa-first-try input::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--blue) var(--p),var(--line) var(--p))}
+.poa-first-try input::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
+.poa-first-try input::-moz-range-progress{height:6px;border-radius:999px;background:var(--blue)}
+.poa-first-try input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--blue);box-shadow:0 2px 6px rgba(5,105,214,.3)}
+.poa-first-try input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
+.poa-first-try input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+.poa-seg{transition:background .2s}
+
+@media (max-width:860px){.poa-work-grid{grid-template-columns:minmax(0,1fr)}.poa-out{position:static}}
+@media (max-width:600px){.poa-result li{grid-template-columns:44px minmax(0,1fr);gap:4px 12px}.poa-result li .tx-tile{grid-row:1/span 2;width:44px}.poa-result li>b{grid-column:2}}
+@media (prefers-reduced-motion:reduce){.poa-q-in,.poa-result>*,.poa-total b{animation:none}}
+
+/* ---- Security page (/security) ---- */
+.sc-glance-sec{padding-top:8px}
+.sc-glance{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.sc-glance li{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+.sc-glance h3,.sc-yours h3{margin:0;font-size:17px;line-height:1.3;color:var(--ink)}
+.sc-glance p,.sc-yours p{margin:0;font-size:15px;line-height:1.55;color:var(--ink2)}
+.sc-glance .link{margin-top:auto;padding-top:6px;font-size:14px;font-weight:600}
+.sc-glance-ico{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border-radius:12px;background:var(--blue-soft);color:var(--blue)}
+.sc-glance-ico .ico{width:20px;height:20px}
+.sc-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:start}
+.sc-two .sec-head{margin-bottom:20px}
+.sc-never ul,.sc-yours ul,.sc-rights{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sc-never li{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px;line-height:1.5;color:var(--ink)}
+.sc-never li .ico{flex:none;width:20px;height:20px;margin-top:2px;color:#c0392b}
+.sc-never-note{margin:16px 0 0;font-size:15px;color:var(--slate)}
+.sc-yours li{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.sc-yours li>div{display:grid;gap:4px}
+.sc-providers .lg-table table{min-width:0}
+.sc-providers p{margin:12px 0 0}
+.sc-rights li{position:relative;padding:0 0 0 22px;font-size:16px;line-height:1.55;color:var(--ink2)}
+.sc-rights li::before{content:'';position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.sc-rights li strong{color:var(--ink)}
+.sc-rights+p{margin:16px 0 0}
+.sc-report{display:flex;gap:18px;align-items:flex-start;max-width:820px;margin:0 auto;padding:28px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow-lg)}
+.sc-report h2{margin:0 0 8px}
+.sc-report p{margin:0;font-size:16px;line-height:1.6;color:var(--ink2)}
+@media (max-width:1100px){.sc-glance{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.sc-two{grid-template-columns:1fr;gap:40px}}
+@media (max-width:640px){
+  .sc-glance{grid-template-columns:1fr;gap:12px}
+  .sc-glance li{display:grid;grid-template-columns:40px 1fr;column-gap:14px;row-gap:4px;padding:16px}
+  .sc-glance li>*:not(.sc-glance-ico){grid-column:2}
+  .sc-glance-ico{grid-row:1/span 3}
+  .sc-report{flex-direction:column;padding:20px}
+}
+.ct-seg .tx-sr{display:block;height:1px;padding:0}
+@media (max-width:480px){.tx-years{grid-template-columns:repeat(2,minmax(0,1fr))}.tx-years .tx-year-more{grid-column:1/-1}.ct-seg.tx-years span{font-size:14px}.tx-years small{font-size:11.5px}.ct-seg .tx-year-more>span[aria-hidden]{padding-right:22px}.tx-year-chev{right:12px;width:16px}}
+:is(.poa-work,.poa-check)>p.poa-work-tag{margin:0 0 -8px}
+
+/* ---- Security page, more engaging, 18 Dec: shield picture, spot the fake, habits checklist ---- */
+/* Shield picture in the hero */
+.sc-shield{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto}
+.sc-shield-ring{position:absolute;border-radius:50%;border:1px dashed rgba(5,105,214,.28)}
+.sc-shield-ring-1{inset:14%;animation:sc-spin 60s linear infinite}
+.sc-shield-ring-2{inset:30%;border-style:solid;border-color:rgba(5,105,214,.14);background:radial-gradient(circle,rgba(5,105,214,.10),rgba(5,105,214,0) 70%)}
+.sc-shield-core{position:absolute;inset:36%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:50%;background:radial-gradient(120% 120% at 70% 20%,#1c3a78,var(--navy) 60%);color:#fff;box-shadow:0 20px 50px -18px rgba(10,18,38,.6),0 0 0 8px rgba(5,105,214,.08);animation:sc-breathe 4s var(--ease) infinite}
+.sc-shield-core svg{width:38%;height:auto;fill:none;stroke:#5fe0a8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc-shield-core b{font-size:clamp(12px,1.2vw,15px);font-weight:600}
+.sc-shield-chip{position:absolute;display:flex;align-items:center;gap:9px;padding:8px 12px 8px 8px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 26px -14px rgba(11,16,32,.35);white-space:nowrap;transform:translate(-50%,-50%);animation:sc-float 6s var(--ease) infinite}
+.sc-shield-chip i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--blue-soft);flex:none}
+.sc-shield-chip svg{width:18px;height:18px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc-shield-chip>span{display:flex;flex-direction:column;line-height:1.2}
+.sc-shield-chip b{font-size:13.5px;color:var(--ink)}
+.sc-shield-chip small{font-size:11.5px;color:var(--slate)}
+.sc-shield-chip[data-i="0"]{left:50%;top:7%}
+.sc-shield-chip[data-i="1"]{left:90%;top:36%;animation-delay:-1.2s}
+.sc-shield-chip[data-i="2"]{left:78%;top:86%;animation-delay:-2.4s}
+.sc-shield-chip[data-i="3"]{left:22%;top:86%;animation-delay:-3.6s}
+.sc-shield-chip[data-i="4"]{left:10%;top:36%;animation-delay:-4.8s}
+@keyframes sc-spin{to{transform:rotate(360deg)}}
+@keyframes sc-breathe{0%,100%{box-shadow:0 20px 50px -18px rgba(10,18,38,.6),0 0 0 8px rgba(5,105,214,.08)}50%{box-shadow:0 20px 50px -18px rgba(10,18,38,.6),0 0 0 16px rgba(5,105,214,.05)}}
+@keyframes sc-float{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 6px))}}
+
+/* Spot the fake */
+.sc-spot{display:flex;flex-direction:column;gap:12px}
+.sc-msgs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sc-msg{padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(11,16,32,.04);transition:border-color .25s,background .25s}
+.sc-msg[data-result="right"]{border-color:#b5dfc9;background:#f6fbf8}
+.sc-msg[data-result="wrong"]{border-color:#f0d39a;background:#fffaf0}
+.sc-msg p{margin:0}
+.sc-msg-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--slate)}
+.sc-msg-from{font-weight:600;color:var(--ink2)}
+.sc-msg-ch{padding:1px 8px;border-radius:999px;background:#f2f4f8}
+.sc-msg-text{margin:8px 0 10px!important;padding:10px 12px;border-radius:4px 14px 14px 14px;background:#f2f4f8;font-size:15px;line-height:1.5;color:var(--ink)}
+.sc-msg-ask{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--slate)}
+.sc-msg-ask span{margin-right:auto}
+.sc-msg-ask button,.sc-spot-again{min-height:40px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:#fff;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.sc-msg-ask button[data-guess="real"]:hover{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.sc-msg-ask button[data-guess="fake"]:hover{border-color:#c0392b;color:#c0392b;background:#fdf0ee}
+.sc-msg-ask button:focus-visible,.sc-spot-again:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sc-msg-why{font-size:14.5px;line-height:1.55;color:var(--ink2);animation:poa-in .3s var(--ease)}
+.sc-msg[data-result="right"] .sc-msg-why b{color:#0b5a38}
+.sc-msg[data-result="wrong"] .sc-msg-why b{color:#8a5200}
+.sc-spot-score{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
+.sc-spot-again{align-self:flex-start;min-height:36px;font-size:14px}
+
+/* Your part: checklist with a ring */
+.sc-yours .sec-head{margin-bottom:20px}
+.sc-habits{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+.sc-habits-meter{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;border-radius:20px;background:#fff;border:1px solid var(--line);text-align:center;position:sticky;top:96px}
+.sc-habits-meter svg{width:120px;height:120px;transform:rotate(-90deg)}
+.sc-habits-meter circle{fill:none;stroke-width:4.5}
+.sc-habits-bg{stroke:var(--line)}
+.sc-habits-fg{stroke:var(--blue);stroke-linecap:round;transition:stroke-dasharray .5s var(--ease),stroke .3s}
+.sc-habits-meter[data-all] .sc-habits-fg{stroke:var(--ok)}
+.sc-habits-meter p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.sc-habits-meter b{display:block;font-size:22px;color:var(--ink)}
+.sc-habits ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sc-habits li label{display:flex;gap:14px;align-items:flex-start;height:100%;padding:18px;border-radius:16px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
+.sc-habits li label:hover{border-color:#bcd6f6;box-shadow:0 8px 20px -14px rgba(5,105,214,.5)}
+.sc-habits li[data-on] label{border-color:#b5dfc9;background:#f6fbf8}
+.sc-habits input{position:absolute;opacity:0;width:1px;height:1px}
+.sc-habit-box{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line2);background:#fff;transition:background .2s,border-color .2s}
+.sc-habit-box svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s var(--ease)}
+.sc-habits input:checked+.sc-habit-box{background:var(--ok);border-color:var(--ok)}
+.sc-habits input:checked+.sc-habit-box svg{opacity:1;transform:none}
+.sc-habits input:focus-visible+.sc-habit-box{outline:2px solid var(--blue);outline-offset:2px}
+.sc-habits li label>span:last-child{display:flex;flex-direction:column;gap:4px}
+.sc-habits li b{font-size:16.5px;color:var(--ink)}
+.sc-habits li label>span:last-child>span{font-size:14.5px;line-height:1.55;color:var(--ink2)}
+
+@media (max-width:960px){.sc-shield{width:min(100%,400px)}}
+@media (max-width:860px){.sc-habits{grid-template-columns:minmax(0,1fr)}.sc-habits-meter{position:static;flex-direction:row;text-align:left;padding:16px}.sc-habits-meter svg{width:72px;height:72px;flex:none}}
+@media (max-width:600px){
+  .sc-habits ul{grid-template-columns:minmax(0,1fr)}
+  .sc-shield{width:100%;max-width:340px}
+  .sc-shield-chip{padding:6px 9px 6px 6px;gap:6px}
+  .sc-shield-chip i{width:26px;height:26px}
+  .sc-shield-chip svg{width:15px;height:15px}
+  .sc-shield-chip b{font-size:12px}
+  .sc-shield-chip small{display:none}
+  .sc-shield-chip[data-i="1"]{left:84%}
+  .sc-shield-chip[data-i="4"]{left:16%}
+}
+@media (prefers-reduced-motion:reduce){.sc-shield-ring-1,.sc-shield-core,.sc-shield-chip,.sc-msg-why{animation:none}}
+.sc-yours .sc-habits li{display:block;padding:0;border:0;background:none}
+
+/* ---- Security page, animated and more professional, 18 Dec ---- */
+/* Fact tiles: lift and glow on hover, accent line */
+.sc-glance li{position:relative;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s}
+.sc-glance li::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--blue),#5fe0a8);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.js .sc-glance li[data-rv].in{transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s,opacity .9s}
+.sc-glance li:hover{transform:translateY(-4px);box-shadow:0 18px 36px -20px rgba(5,105,214,.45);border-color:#bcd6f6}
+.sc-glance li:hover::before{transform:scaleX(1)}
+.sc-glance li:hover .sc-glance-ico{background:var(--blue);color:#fff}
+.sc-glance-ico{transition:background .3s,color .3s}
+/* Never list: the cross draws in */
+.sc-never li .ico{stroke-dasharray:40;stroke-dashoffset:0}
+.js .sc-never li[data-rv] .ico{stroke-dashoffset:40;transition:stroke-dashoffset .6s var(--ease) calc(var(--d,0s) + .25s)}
+.js .sc-never li[data-rv].in .ico{stroke-dashoffset:0}
+
+/* How your data travels */
+.sc-flow-sec .sec-head{margin-bottom:40px}
+.sc-flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(28px,.45fr) minmax(0,1fr) minmax(28px,.45fr) minmax(0,1fr) minmax(28px,.45fr) minmax(0,1fr);grid-template-areas:"you l1 web l2 srv l3 db" ". . bank tee tee tee ai";align-items:center;padding:52px clamp(18px,3vw,40px) 36px;border-radius:24px;background:radial-gradient(90% 120% at 50% 0%,#14295a 0%,var(--navy) 62%);color:var(--on-navy);box-shadow:0 30px 60px -30px rgba(10,18,38,.6);overflow:hidden}
+.sc-flow::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.sc-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);text-align:center;backdrop-filter:blur(2px)}
+.sc-node i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:rgba(95,224,168,.12);margin-bottom:4px;box-shadow:0 0 0 0 rgba(95,224,168,.35);animation:sc-ping 3.2s var(--ease) infinite}
+.sc-node svg{width:22px;height:22px;fill:none;stroke:#5fe0a8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sc-node b{font-size:15px;color:#fff}
+.sc-node small{font-size:12.5px;color:var(--on-navy2)}
+.sc-node em{margin-top:4px;padding:2px 8px;border-radius:999px;background:rgba(95,224,168,.14);color:#8ff0c4;font-size:11.5px;font-style:normal;font-weight:600;line-height:1.5}
+.sc-node[style*="bank"],.sc-node[style*="ai"]{margin-top:44px}
+.sc-node[style*="srv"] i{animation-delay:.8s}
+.sc-node[style*="db"] i{animation-delay:1.6s}
+.sc-link{position:relative;align-self:center;height:2px;margin:0 2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6px,transparent 6px 11px)}
+.sc-pkt{position:absolute;top:50%;left:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#5fe0a8;box-shadow:0 0 10px 2px rgba(95,224,168,.6);animation:sc-move-x 2.4s linear infinite;opacity:0}
+.sc-tee{grid-area:tee;position:relative;align-self:stretch;margin-top:0}
+.sc-tee-up{position:absolute;left:50%;top:0;height:calc(50% + 22px);width:2px;margin-left:-1px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 6px,transparent 6px 11px)}
+.sc-tee-left,.sc-tee-right{position:absolute;top:calc(50% + 22px);height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6px,transparent 6px 11px)}
+.sc-tee-left{left:0;right:50%;margin-left:2px}
+.sc-tee-right{left:50%;right:0;margin-right:2px}
+.sc-tee-up .sc-pkt{left:50%;top:auto;bottom:0;margin:0 0 -4.5px -4.5px;animation-name:sc-move-up}
+.sc-flow-lock{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:12.5px;color:var(--on-navy);white-space:nowrap}
+.sc-flow-lock svg{width:14px;height:14px;fill:none;stroke:#5fe0a8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes sc-move-x{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes sc-move-up{0%{bottom:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{bottom:100%;opacity:0}}
+@keyframes sc-move-y{0%{top:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes sc-ping{0%{box-shadow:0 0 0 0 rgba(95,224,168,.35)}70%,100%{box-shadow:0 0 0 12px rgba(95,224,168,0)}}
+
+/* Report band (navy) */
+section.sc-report{display:block;max-width:none;margin:0;padding:clamp(56px,7vw,96px) 0;border:0;border-radius:0;box-shadow:none;background:radial-gradient(80% 120% at 100% 0%,#1c3a78 0%,var(--navy) 55%);color:var(--on-navy)}
+.sc-report-in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+section.sc-report .eyebrow{color:#8ff0c4}
+section.sc-report h2{margin:0 0 12px;color:#fff}
+section.sc-report .lead{margin:0 0 24px;color:var(--on-navy2)}
+section.sc-report p{color:var(--on-navy2)}
+.sc-report-mail{margin:14px 0 0;font-size:14.5px}
+.sc-report-mail a{color:#fff}
+.sc-report ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:sc}
+.sc-report ol li{position:relative;display:flex;flex-direction:column;gap:2px;padding:16px 18px 16px 60px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);counter-increment:sc}
+.sc-report ol li::before{content:counter(sc);position:absolute;left:18px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(95,224,168,.16);color:#8ff0c4;font-weight:600;font-size:14px}
+.sc-report ol b{color:#fff;font-size:16px}
+.sc-report ol span{color:var(--on-navy2);font-size:14.5px}
+
+@media (max-width:860px){
+  .sc-flow{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"you you" "l1 l1" "web web" "l2 l2" "srv srv" "l3 l3" "db db" "bank ai";padding:52px 16px 20px}
+  .sc-link{justify-self:center;width:2px;height:30px;margin:2px 0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 6px,transparent 6px 11px)}
+  .sc-link .sc-pkt{left:50%;top:0;margin:-4.5px 0 0 -4.5px;animation-name:sc-move-y}
+  .sc-tee{display:none}
+  .sc-node[style*="bank"],.sc-node[style*="ai"]{margin-top:18px}
+  .sc-node{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:10px;text-align:left}
+  .sc-node[style*="bank"],.sc-node[style*="ai"]{flex-direction:column;text-align:center}
+  .sc-node i{margin:0}
+  .sc-report-in{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .sc-pkt{animation:none;opacity:0}
+  .sc-node i{animation:none}
+  .sc-glance li,.sc-glance li::before{transition:none}
+  .js .sc-never li[data-rv] .ico{transition:none;stroke-dashoffset:0}
+}
+.sc-flow>.sc-node{align-self:stretch;justify-content:center}
+.sc-report-mail{margin-top:18px!important}
+/* Security report band: background drawings sit behind the cards, softer on navy */
+section.sc-report{position:relative;overflow:hidden}
+section.sc-report .pm-deco{opacity:.45}
+section.sc-report .pm-ribbon{top:auto;bottom:-18%;height:80%}
+section.sc-report .pm-deco>svg:not(.pm-ribbon){top:auto;bottom:6%;right:2%;left:auto}
+.sc-report ol li{background:rgba(14,24,48,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+
+/* ---- VAT calculator (18 Dec 2026). Reuses the tax calculator's form and navy answer card. */
+.ct-seg.vc-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ct-seg.vc-modes span,.ct-seg.vc-rates span{flex-direction:column;gap:1px;height:auto;min-height:56px;padding:6px 8px;line-height:1.2;white-space:normal}
+.ct-seg.vc-modes small,.ct-seg.vc-rates small{font-size:12px;font-weight:400;color:var(--slate)}
+.ct-seg.vc-rates span{font-size:17px;font-weight:600}
+.ct-seg.vc-modes input:checked+span small,.ct-seg.vc-rates input:checked+span small{color:var(--slate-mist)}
+.vc-bad{margin:8px 0 0;font-size:14px;color:#b42318}
+.vc-tool .ct-money-input input[aria-invalid="true"]{color:#b42318}
+.vc-result{grid-template-columns:minmax(0,1fr)}
+.vc-result .tx-month{font-variant-numeric:tabular-nums}
+.vc-bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1)}
+.vc-bar>span{display:block;height:100%;transition:width .45s var(--ease)}
+.vc-bar-net{background:linear-gradient(90deg,#3b82f6,#5aa9ff)}
+.vc-bar-vat{background:#5fe0a8}
+.vc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vc-stats>div:first-child dd{color:#fff}
+.vc-stats>div:nth-child(2) dd{color:#5fe0a8}
+.vc-examples{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vc-examples .tx-example{align-items:center;min-height:52px}
+@media (max-width:520px){.vc-examples{grid-template-columns:repeat(2,minmax(0,1fr))}.vc-stats{grid-template-columns:1fr}.vc-stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}}
+@media (prefers-reduced-motion:reduce){.vc-bar>span{transition:none}}
+/* VAT calculator motion (18 Dec 2026): the bar grows in, the box nudges before you type, like the tax calculator. */
+.vc-bar>span{transform-origin:left center;animation:vc-grow .6s var(--ease) both}
+.vc-bar>.vc-bar-vat{animation-delay:.15s}
+@keyframes vc-grow{from{transform:scaleX(0)}to{transform:none}}
+.vc-preview .vc-bar{margin-top:2px}
+.vc-tool:has(.tx-empty) input[name="amount"]:not(:focus){animation:tx-nudge 2.6s var(--ease) 1.2s 2}
+.vc-examples .tx-example{align-items:flex-start;min-height:60px}
+.vc-examples .tx-example span{font-size:12.5px}
+@media (prefers-reduced-motion:reduce){.vc-bar>span,.vc-tool:has(.tx-empty) input[name="amount"]{animation:none}}
+
+/* ---- Making Tax Digital checker motion (18 Dec 2026), like the tax calculator. */
+.mtd-card{grid-template-columns:minmax(0,1fr);margin-bottom:14px}
+.mtd-card .tx-headline,.mtd-card .tx-preview-num{font-size:clamp(34px,3.6vw,46px)}
+.mtd-count b{color:#5fe0a8;font-weight:700}
+.mtd-big[data-tone="clear"] .tx-headline{color:#5fe0a8}
+.mtd-bar{position:relative;display:flex;flex-direction:column;gap:8px;--v:0%;--t:0%}
+.mtd-bar::before{content:"";display:block;height:10px;border-radius:99px;background:rgba(255,255,255,.12)}
+.mtd-bar-fill{position:absolute;left:0;top:0;height:10px;width:var(--v);border-radius:99px;background:linear-gradient(90deg,#3b82f6,#5aa9ff);transform-origin:left center;animation:vc-grow .7s var(--ease) both}
+.mtd-bar[data-over] .mtd-bar-fill{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.mtd-bar-limit{position:absolute;top:-4px;left:var(--t);width:2px;height:18px;margin-left:-1px;border-radius:2px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.mtd-bar-key{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--on-navy2)}
+.mtd-examples{margin-top:12px}
+.mtd-examples .tx-example{min-height:60px}
+.mtd-year{display:flex;flex-direction:column;gap:6px}
+.mtd-answer .ct-result{animation:poa-in .3s var(--ease)}
+.ct-tool:has(.mtd-preview) .mtd-year:first-child .ct-money input:not(:focus){animation:tx-nudge 2.6s var(--ease) 1.2s 2}
+@media (prefers-reduced-motion:reduce){.mtd-bar-fill,.mtd-answer .ct-result,.ct-tool:has(.mtd-preview) .mtd-year:first-child .ct-money input{animation:none}}
+
+/* ---- Pricing calculators and the VAT deadline checker (18 Dec 2026): numbers pop when they change, like the tax calculator. */
+.pp-tool .pp-total,.pp-tool .pp-firm-net,.pp-tool .pp-count,.pp-firm-save b,.rs-vat .rs-vat-date,.rs-vat .rs-vat-count{animation:tx-pop .45s var(--ease)}
+.pp-tool .pp-count,.pp-firm-save b,.rs-vat .rs-vat-count{display:inline-block}
+.rs-vat .rs-vat-count{animation-delay:.08s;animation-fill-mode:both}
+@media (prefers-reduced-motion:reduce){.pp-tool .pp-total,.pp-tool .pp-firm-net,.pp-tool .pp-count,.pp-firm-save b,.rs-vat .rs-vat-date,.rs-vat .rs-vat-count{animation:none}}

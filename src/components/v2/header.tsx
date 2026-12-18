@@ -2,18 +2,21 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { NavGroup } from '@/content/pages';
+import type { NavFeature } from '@/content/nav-features';
 
-type Props = { groups: NavGroup[]; logInUrl: string; startUrl: string };
+type Props = { groups: NavGroup[]; features?: Record<string, NavFeature>; logInUrl: string; startUrl: string };
 
 /*
  * The new-design header (Dec 2026), on every page in app/(v2).
  *  - Desktop: Product, Solutions and Resources open a panel of pages (click, Enter, or hover with a mouse);
  *    Esc, a click elsewhere or leaving closes it. Pricing is a plain link.
+ *    Panel layout (18 Dec 2026, like the getbasis.ai menu): a small grey label in capitals, plain text links, and a
+ *    featured card with a photo on the right (content/nav-features.ts).
  *  - Phones: the menu button opens a sheet with every page.
  *  - It turns solid once the page scrolls, and navy over dark bands (.app, .close, .foot, or anything
  *    marked data-hdr-dark="true", which the film section sets while its lights are down).
  */
-export function SiteHeader({ groups, logInUrl, startUrl }: Props): React.JSX.Element {
+export function SiteHeader({ groups, features = {}, logInUrl, startUrl }: Props): React.JSX.Element {
   const [open, setOpen] = useState<string | null>(null);
   const [x, setX] = useState(0);
   const [sheet, setSheet] = useState(false);
@@ -165,42 +168,58 @@ export function SiteHeader({ groups, logInUrl, startUrl }: Props): React.JSX.Ele
         </button>
       </div>
 
-      {withItems.map((g) => (
-        <div
-          key={g.label}
-          className="nav-panel"
-          id={id(g.label)}
-          data-group={g.label}
-          data-two-cols={g.items.length >= 4 || undefined}
-          hidden={open !== g.label}
-          style={{ left: x }}
-          onPointerEnter={hoverIn(g.label)}
-          onPointerLeave={hoverOut}
-        >
-          {/* Rows: square photo, name, one grey line. Four or more pages go into two columns. */}
-          <ul>
-            {g.items.map((i) => (
-              <li key={i.href}>
-                <a className="nav-row" href={i.href}>
-                  <span className="nav-thumb">{i.image ? <img src={i.image} alt="" width={160} height={160} decoding="async" /> : null}</span>
-                  <span className="nav-row-t">
-                    <b>{i.label}</b>
-                    {i.blurb ? <span>{i.blurb}</span> : null}
-                  </span>
+      {withItems.map((g) => {
+        const f = features[g.label];
+        return (
+          <div
+            key={g.label}
+            className="nav-panel"
+            id={id(g.label)}
+            data-group={g.label}
+            data-feature={f ? 'true' : undefined}
+            hidden={open !== g.label}
+            style={{ left: x }}
+            onPointerEnter={hoverIn(g.label)}
+            onPointerLeave={hoverOut}
+          >
+            <div className="nav-panel-list">
+              <p className="nav-panel-label">{g.label}</p>
+              <ul>
+                {g.items.map((i) => (
+                  <li key={i.href}>
+                    <a className="nav-row" href={i.href}>
+                      {i.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {g.footer && !f ? (
+                <a className="nav-panel-more" href={g.footer.href}>
+                  {g.footer.label}
+                  <svg className="ico" aria-hidden="true">
+                    <use href="#i-arrow" />
+                  </svg>
                 </a>
-              </li>
-            ))}
-          </ul>
-          {g.footer ? (
-            <a className="nav-panel-more" href={g.footer.href}>
-              {g.footer.label}
-              <svg className="ico" aria-hidden="true">
-                <use href="#i-arrow" />
-              </svg>
-            </a>
-          ) : null}
-        </div>
-      ))}
+              ) : null}
+            </div>
+            {f ? (
+              <a className="nav-feature" href={f.href}>
+                <img src={f.image} alt="" width={600} height={560} loading="lazy" decoding="async" />
+                <span className="nav-feature-in">
+                  <span className="nav-feature-eyebrow">{f.eyebrow}</span>
+                  <b>{f.title}</b>
+                  <span className="nav-feature-go">
+                    {f.cta}
+                    <svg className="ico" aria-hidden="true">
+                      <use href="#i-arrow" />
+                    </svg>
+                  </span>
+                </span>
+              </a>
+            ) : null}
+          </div>
+        );
+      })}
 
       <nav className="mnav" id="mnav" data-open={String(sheet)} aria-label="Mobile">
         {groups.map((g) =>

@@ -44,7 +44,7 @@ const go = async (url, w = W, h = H, mobile = false) => { await send('Emulation.
 
 test('Home: the new design, with no prototype controls and no script errors', { skip }, async () => {
   assert.equal(await ev(`!!document.querySelector('.proto')`), false, 'no prototype switch bar');
-  assert.equal(await ev(`document.querySelector('#hero').dataset.v`), 'stage');
+  assert.equal(await ev(`document.querySelector('#hero').dataset.v`), 'studio'); // 18 Dec 2026: was 'stage'; the owner asked for the dark studio hero
   assert.equal(await ev(`getComputedStyle(document.body).backgroundColor`), 'rgb(255, 255, 255)');
   await ev(`window.scrollTo(0, document.body.scrollHeight/2)`); await sleep(800);
   await ev(`window.scrollTo(0, document.body.scrollHeight)`); await sleep(800);
@@ -70,29 +70,54 @@ test('Header: real menu, log in and sign-up links', { skip }, async () => {
   assert.ok(await wait(`!document.querySelector('.hdr .nav-panel[data-group="Solutions"]')?.offsetParent`), 'Esc closes it');
 });
 
-test('Header menu: a floating white card under its button, each page a row with a photo', { skip }, async () => {
+// Changed 18 Dec 2026: the owner asked for a menu styled like the getbasis.ai one (layout only, not their brand):
+// a small grey label in capitals, plain text links, and a featured card with a photo on the right. This test used to
+// require a photo and a grey line on every row, and pill-shaped buttons.
+test('Header menu: a floating white card under its button, a small label, plain links and a featured card', { skip }, async () => {
   await go(PAGE, 1440, 900);
-  await ev(`document.querySelector('.hdr .nav button[data-group="Solutions"]').click()`);
-  assert.ok(await wait(`!!document.querySelector('.hdr .nav-panel[data-group="Solutions"]')?.offsetParent`), 'panel opens');
+  await ev(`document.querySelector('.hdr .nav button[data-group="Resources"]').click()`);
+  assert.ok(await wait(`!!document.querySelector('.hdr .nav-panel[data-group="Resources"]')?.offsetParent`), 'panel opens');
   await sleep(400);
-  const m = await ev(`(()=>{const p=document.querySelector('.hdr .nav-panel[data-group="Solutions"]');const b=document.querySelector('.hdr .nav button[data-group="Solutions"]').getBoundingClientRect();const r=p.getBoundingClientRect();const cs=getComputedStyle(p);
-    const rows=[...p.querySelectorAll('a.nav-row')];
-    return {w:r.width,top:r.top-b.bottom,mid:Math.abs((r.left+r.width/2)-(b.left+b.width/2)),radius:parseFloat(cs.borderTopLeftRadius),bg:cs.backgroundColor,
-      rows:rows.length,thumbs:rows.filter(a=>{const t=a.querySelector('.nav-thumb');return t&&t.getBoundingClientRect().width>=52&&t.getBoundingClientRect().width<=72}).length,
-      photos:rows.filter(a=>a.querySelector('.nav-thumb img')?.complete&&a.querySelector('.nav-thumb img').naturalWidth>0).length,
-      titles:rows.map(a=>a.querySelector('b')?.textContent),blurbs:rows.filter(a=>a.querySelector('span:not(.nav-thumb)')?.textContent.length>5).length}})()`);
-  assert.ok(m.w >= 360 && m.w <= 760, `card width ${m.w}`);
+  const m = await ev(`(()=>{const p=document.querySelector('.hdr .nav-panel[data-group="Resources"]');const btn=document.querySelector('.hdr .nav button[data-group="Resources"]');const b=btn.getBoundingClientRect();const r=p.getBoundingClientRect();const cs=getComputedStyle(p);
+    const rows=[...p.querySelectorAll('a.nav-row')];const lab=p.querySelector('.nav-panel-label');const f=p.querySelector('a.nav-feature');const img=f?.querySelector('img');const bs=getComputedStyle(btn);
+    return {w:r.width,top:r.top-b.bottom,radius:parseFloat(cs.borderTopLeftRadius),bg:cs.backgroundColor,
+      label:lab?.textContent.trim(),upper:lab?getComputedStyle(lab).textTransform:'',
+      rows:rows.length,photosInRows:rows.filter(a=>a.querySelector('img')).length,names:rows.filter(a=>a.textContent.trim().length>1).length,
+      feature:!!f,featureImg:!!(img&&img.complete&&img.naturalWidth>0),featureAlt:img?img.getAttribute('alt'):null,
+      featureText:f?f.textContent.replace(/\\s+/g,' ').trim():'',featureRight:f?f.getBoundingClientRect().left>(rows[0]?.getBoundingClientRect().right??0):false,
+      btnBg:bs.backgroundColor,btnRadius:parseFloat(bs.borderTopLeftRadius)}})()`);
+  assert.ok(m.w >= 520 && m.w <= 760, `card width ${m.w}`);
   assert.ok(m.top >= 4 && m.top <= 24, `card sits just under the button (${m.top}px gap)`);
-  assert.ok(m.mid <= 2 || m.w > 600, `card is centred under its button (off by ${m.mid}px)`);
-  assert.ok(m.radius >= 14, 'rounded card');
+  assert.ok(m.radius >= 12, 'rounded card');
   assert.equal(m.bg, 'rgb(255, 255, 255)');
-  assert.ok(m.rows >= 1, 'one row per live page');
-  assert.equal(m.thumbs, m.rows, 'every row has a square photo box');
-  assert.ok(m.photos >= 1, 'pages with a menu photo show it');
-  assert.equal(m.blurbs, m.rows, 'every row has its one grey line');
-  // On a page with a dark hero the button turns into a pill
-  assert.ok(await ev(`parseFloat(getComputedStyle(document.querySelector('.hdr .nav button[data-group="Solutions"]')).borderTopLeftRadius)>=16`), 'pill-shaped menu buttons');
+  assert.equal(m.label, 'Resources', 'small label with the group name');
+  assert.equal(m.upper, 'uppercase', 'shown in capitals');
+  assert.ok(m.rows >= 1, 'one link per live page');
+  assert.equal(m.photosInRows, 0, 'plain text links, no photos in the list');
+  assert.equal(m.names, m.rows, 'every link has its name');
+  assert.ok(m.feature, 'a featured card');
+  assert.ok(m.featureImg, 'with a photo');
+  assert.equal(m.featureAlt, '', 'the photo is decorative');
+  assert.match(m.featureText, /Read more|See/, 'and a call to action');
+  assert.ok(m.featureRight, 'to the right of the links');
+  assert.notEqual(m.btnBg, 'rgba(0, 0, 0, 0)', 'the open button is shaded');
+  assert.ok(m.btnRadius >= 6, 'with rounded corners');
+  for (const g of ['Product', 'Solutions']) {
+    await ev(`document.querySelector('.hdr .nav button[data-group="${g}"]').click()`);
+    assert.ok(await wait(`!!document.querySelector('.hdr .nav-panel[data-group="${g}"] a.nav-feature img')?.offsetParent`), `${g} has a featured card too`);
+  }
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+});
+
+test('Home hero headline: "Cut hours of accounting work down to minutes." (no rotating words), fits a phone', { skip }, async () => {
+  await go(PAGE, 1440, 900);
+  const norm = (t) => (t || '').replace(/\s+/g, ' ').trim();
+  assert.equal(norm(await ev(`document.querySelector('#h-hero').textContent`)), 'Cut hours of accounting work down to minutes.');
+  assert.equal(await ev(`document.querySelectorAll('#h-hero .rot').length`), 0, 'no rotating words');
+  assert.equal(norm(await ev(`document.querySelector('#h-hero .mute')?.textContent`)), 'down to minutes.');
+  await go(PAGE, 390, 844, true);
+  assert.ok(await ev(`(()=>{const h=document.querySelector('#h-hero');return h.scrollWidth<=h.clientWidth+1&&h.getBoundingClientRect().right<=innerWidth+1})()`), 'headline fits a phone');
+  await go(PAGE, 1440, 900);
 });
 
 test('Home: every "Start free trial" goes to sign-up', { skip }, async () => {
